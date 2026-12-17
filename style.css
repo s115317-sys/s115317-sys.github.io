@@ -1,4 +1,3 @@
-/* 基礎重置與字體設定 */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -40,9 +39,9 @@ body {
 .vision-background {
     width: 100%;
     height: 100%;
-    /* 使用 Unsplash 免費圖庫作為服裝店/街景範例，可隨時替換為本地圖片 */
+    /* 已替換為 Unsplash 服飾店直連圖片網址 */
     background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)), 
-                      url('https://unsplash.com');
+                      url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80');
     background-size: cover;
     background-position: center;
     display: flex;
@@ -225,3 +224,6 @@ body {
         padding: 24px;
     }
 }
+
+
+
