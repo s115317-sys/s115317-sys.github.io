@@ -1,10 +1,67 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>我的網站</title>
-    </head>
-    <body>
-        <h1>我的標題</h1>
-    </body>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>近視視覺度數模擬器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="simulator-container">
+        <!-- 左側/上方：模擬視覺背景區 -->
+        <section class="viewport-area">
+            <div class="vision-background" id="visionTarget" role="img" aria-label="模擬視力所見的街景與服裝展示">
+                <!-- 這裡可以替換為任何背景圖，目前使用模擬街景與文字作為視力測試參考 -->
+                <div class="scene-content">
+                    <span class="eye-chart-badge">E 視力表參考標誌</span>
+                    <h2>街頭服飾櫥窗展示</h2>
+                    <p>觀察遠處衣物紋理與招牌文字的清晰度變化</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側/下方：控制面板區 -->
+        <aside class="control-panel">
+            <header class="panel-header">
+                <h1>近視度數模擬</h1>
+                <p>調整右側卷軸以體驗不同度數的模糊程度</p>
+            </header>
+
+            <!-- 度數選擇卷軸 -->
+            <div class="control-group">
+                <div class="label-row">
+                    <label for="myopiaSlider">目前模擬度數</label>
+                    <span class="degree-display" id="degreeValue">0 度 (正常視力)</span>
+                </div>
+                
+                <input 
+                    type="range" 
+                    id="myopiaSlider" 
+                    class="degree-slider" 
+                    min="0" 
+                    max="1000" 
+                    step="50" 
+                    value="0"
+                >
+                
+                <div class="slider-ticks">
+                    <span>0°</span>
+                    <span>250°</span>
+                    <span>500°</span>
+                    <span>750°</span>
+                    <span>1000°</span>
+                </div>
+            </div>
+
+            <!-- 恢復原狀按鈕 -->
+            <div class="action-group">
+                <button type="button" id="resetBtn" class="btn-reset">
+                    恢復原狀 (0 度)
+                </button>
+            </div>
+        </aside>
+    </main>
+
+</body>
 </html>
