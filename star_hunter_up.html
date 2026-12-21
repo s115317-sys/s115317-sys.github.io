@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星海尋蹤 (Star Hunter) - 互動式星空尋星遊戲</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC 與 Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #030612;
+      font-family: 'Noto Sans TC', 'Space Grotesk', sans-serif;
+      color: #f1f5f9;
+    }
+
+    /* 深空玻璃擬態樣式 */
+    .glass-panel {
+      background: rgba(11, 18, 38, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-btn {
+      background: rgba(30, 41, 75, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-btn:hover {
+      background: rgba(56, 78, 130, 0.78);
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(99, 102, 241, 0.45));
+      border-color: rgba(56, 189, 248, 0.85);
+      color: #e0f2fe;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.85), rgba(217, 119, 6, 0.9));
+      border: 1px solid rgba(253, 224, 71, 0.6);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .gold-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+    }
+
+    .gold-btn:active {
+      transform: scale(0.95);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* 動畫效果 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+      50% { box-shadow: 0 0 24px rgba(251, 191, 36, 0.75); }
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes shakeSoft {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shakeSoft 0.38s ease-in-out;
+    }
+
+    .animate-slide-up {
+      animation: slideUpFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-slide-right {
+      animation: slideInRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .pulse-gold {
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.6);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative overflow-hidden select-none">
+
+  <!-- 互動式夜空畫布 -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- 頂部狀態列 -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- 品牌與標題 -->
+      <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-amber-300 flex items-center justify-center shadow-lg">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.39 6.62L21 9.27l-5.05 4.41L17.47 21 12 17.27 6.53 21l1.52-7.32L3 9.27l6.61-.65L12 2z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-bold tracking-wide text-white flex items-center gap-1.5">
+            星海尋蹤
+            <span class="hidden sm:inline text-[11px] font-normal text-sky-300/90 tracking-widest">STAR HUNTER</span>
+          </h1>
+          <p id="modeSubtitle" class="text-[10px] sm:text-[11px] text-slate-300/80">尋星挑戰模式</p>
+        </div>
+      </div>
+
+      <!-- 模式切換與分數看板 -->
+      <div class="flex items-center gap-2 pointer-events-auto flex-wrap justify-end">
+        <!-- 模式切換 -->
+        <div class="glass-panel rounded-2xl p-1 flex items-center gap-1">
+          <button id="btnModeChallenge" class="glass-btn active rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium flex items-center gap-1.5">
+            <span>🎯</span>
+            <span>尋星挑戰</span>
+          </button>
+          <button id="btnModeExplore" class="glass-btn rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium flex items-center gap-1.5 text-slate-200">
+            <span>🔭</span>
+            <span>自由探索</span>
+          </button>
+        </div>
+
+        <!-- 挑戰分數與連勝（挑戰模式顯示） -->
+        <div id="scoreBoard" class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-xs sm:text-sm">
+          <div class="flex items-center gap-1">
+            <span class="text-amber-300">★</span>
+            <span class="text-slate-300 hidden sm:inline">分數</span>
+            <span id="scoreValue" class="font-bold text-white font-mono">0</span>
+          </div>
+          <div class="w-px h-4 bg-slate-600/60"></div>
+          <div class="flex items-center gap-1">
+            <span class="text-sky-300">🔥</span>
+            <span class="text-slate-300 hidden sm:inline">連勝</span>
+            <span id="streakValue" class="font-bold text-sky-300 font-mono">0</span>
+          </div>
+          <div id="timerWrapper" class="hidden items-center gap-1">
+            <div class="w-px h-4 bg-slate-600/60 mr-2"></div>
+            <span class="text-rose-300">⏱</span>
+            <span id="timerValue" class="font-bold text-rose-300 font-mono">60s</span>
+          </div>
+        </div>
+
+        <!-- 音效開關 -->
+        <button id="btnSound" title="切換音效" class="glass-panel glass-btn rounded-2xl w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-sky-200">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 挑戰模式：目標任務卡片 -->
+  <section id="missionPanel" class="fixed top-[68px] sm:top-[76px] left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-xl pointer-events-auto">
+    <div class="glass-panel rounded-2xl p-3 sm:p-4 border-sky-400/30">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="targetTypeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">
+              星座
+            </span>
+            <span id="timedToggleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] cursor-pointer bg-slate-700/60 hover:bg-slate-600/70 text-slate-200 border border-slate-500/40 transition" title="切換自由 / 60秒限時挑戰">
+              <span id="timedToggleText">♾ 自由節奏</span>
+            </span>
+            <span id="livesDisplay" class="inline-flex items-center gap-1 text-xs font-medium text-amber-300 bg-slate-900/60 border border-amber-400/30 rounded-full px-2 py-0.5 ml-auto sm:ml-1" title="本題剩餘機會">
+              <span class="text-[10px] text-slate-300 mr-0.5">本題機會</span>
+              <span id="livesStars" class="tracking-widest">⭐⭐⭐</span>
+            </span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-baseline gap-2 flex-wrap">
+            <span class="text-slate-300 font-normal text-sm">請尋找：</span>
+            <span id="targetName" class="text-amber-300 tracking-wide">獵戶座</span>
+            <span id="targetEnName" class="text-xs text-slate-400 font-normal">(Orion)</span>
+          </h2>
+          <p id="targetHint" class="text-xs sm:text-sm text-sky-100/85 mt-1 leading-relaxed">
+            💡 提示：腰帶上有三顆排成一直線的亮星，冬季夜空最容易辨識的星座。
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-700/60">
+        <div class="flex items-center gap-2">
+          <button id="btnGuide" class="gold-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+            <span>✨</span>
+            <span>星光指引</span>
+          </button>
+          <button id="btnSkip" class="glass-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm text-slate-200 flex items-center gap-1">
+            <span>⏭</span>
+            <span>下一題</span>
+          </button>
+        </div>
+        <div id="feedbackBadge" class="text-xs font-medium px-2.5 py-1 rounded-full hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 自由探索模式提示條 -->
+  <div id="exploreBanner" class="hidden fixed top-[68px] sm:top-[76px] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+    <div class="glass-panel rounded-full px-4 py-1.5 text-xs sm:text-sm text-sky-200 flex items-center gap-2">
+      <span>✨</span>
+      <span>拖曳探索星空，點擊任何星座或深空天體查看詳細天文資訊</span>
+    </div>
+  </div>
+
+  <!-- 左下角：視角與輔助線控制列 -->
+  <aside class="fixed bottom-4 left-3 sm:left-4 z-20 flex flex-col gap-2 pointer-events-auto">
+    <div class="glass-panel rounded-2xl p-1.5 flex flex-col gap-1.5">
+      <button id="btnToggleLines" title="星座連線提示" class="glass-btn active rounded-xl px-2.5 py-2 text-xs font-medium flex items-center gap-1.5">
+        <span>🌌</span>
+        <span class="hidden sm:inline">連線</span>
+      </button>
+      <button id="btnToggleGrid" title="赤經/赤緯星圖網格" class="glass-btn active rounded-xl px-2.5 py-2 text-xs font-medium flex items-center gap-1.5">
+        <span>🌐</span>
+        <span class="hidden sm:inline">網格</span>
+      </button>
+      <button id="btnToggleLabels" title="顯示天體名稱標籤" class="glass-btn rounded-xl px-2.5 py-2 text-xs font-medium flex items-center gap-1.5 text-slate-200">
+        <span>🏷️</span>
+        <span class="hidden sm:inline">標籤</span>
+      </button>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-1.5 flex flex-col gap-1.5">
+      <button id="btnZoomIn" title="放大視角" class="glass-btn rounded-xl w-9 h-9 flex items-center justify-center text-base font-bold text-white">＋</button>
+      <button id="btnZoomOut" title="縮小視角" class="glass-btn rounded-xl w-9 h-9 flex items-center justify-center text-base font-bold text-white">－</button>
+      <button id="btnResetView" title="重置視角" class="glass-btn rounded-xl w-9 h-9 flex items-center justify-center text-sm text-sky-300">⌂</button>
+    </div>
+  </aside>
+
+  <!-- 右下角：縮放比例與星圖座標指示 -->
+  <div class="fixed bottom-4 right-3 sm:right-4 z-20 pointer-events-none hidden sm:block">
+    <div class="glass-panel rounded-xl px-3 py-1.5 text-[11px] font-mono text-slate-300 flex items-center gap-3">
+      <span id="coordText">RA 12h 00m | DEC +00°</span>
+      <span class="w-px h-3 bg-slate-600"></span>
+      <span id="zoomText">縮放 100%</span>
+    </div>
+  </div>
+
+  <!-- 天體詳細資訊卡片（點擊正確目標或自由探索時彈出） -->
+  <div id="infoCard" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 sm:bottom-14 z-30 w-[92%] sm:w-80 md:w-96 pointer-events-auto">
+    <div class="glass-panel rounded-2xl p-4 border-sky-400/40 animate-slide-right">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="infoTypeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/25 text-sky-200 border border-sky-400/40">星座</span>
+            <span id="infoSeason" class="text-[11px] text-amber-300">最佳觀測：冬季</span>
+          </div>
+          <h3 id="infoTitle" class="text-lg font-bold text-white">獵戶座</h3>
+          <p id="infoSubtitle" class="text-xs text-slate-400 font-mono">Orion</p>
+        </div>
+        <button id="btnCloseInfo" class="glass-btn rounded-xl w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 my-3 text-xs">
+        <div class="bg-slate-900/60 rounded-xl p-2 border border-slate-700/50">
+          <div class="text-slate-400 mb-0.5">距離地球</div>
+          <div id="infoDistance" class="text-sky-200 font-semibold">約 243 - 1,344 光年</div>
+        </div>
+        <div class="bg-slate-900/60 rounded-xl p-2 border border-slate-700/50">
+          <div class="text-slate-400 mb-0.5">代表天體/亮星</div>
+          <div id="infoNotable" class="text-amber-200 font-semibold">參宿四、參宿七</div>
+        </div>
+      </div>
+
+      <p id="infoDesc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-3">
+        獵戶座是全天最壯麗的星座之一，中央由三顆亮星排列成「獵戶腰帶」。肩部的參宿四是紅超巨星，腳部的參宿七則是藍超巨星。
+      </p>
+
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnFocusObject" class="glass-btn rounded-xl px-3 py-1.5 text-xs text-sky-200 flex items-center gap-1">
+          <span>◎</span>
+          <span>置中聚焦</span>
+        </button>
+        <button id="btnNextFromInfo" class="hidden gold-btn rounded-xl px-3 py-1.5 text-xs font-semibold">
+          下一題 ➜
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲結束 / 限時結算彈窗 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border-amber-400/40">
+      <div class="text-4xl mb-2">🌠</div>
+      <h2 id="resultTitle" class="text-2xl font-bold text-white mb-1">觀測結束！</h2>
+      <p id="resultSubtitle" class="text-sm text-slate-300 mb-5">你在本次星海尋蹤中展現了出色的認星實力。</p>
+      
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="bg-slate-900/70 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-xs text-slate-400 mb-1">總得分</div>
+          <div id="finalScore" class="text-2xl font-bold text-amber-300 font-mono">0</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-xs text-slate-400 mb-1">最高連勝</div>
+          <div id="finalBestStreak" class="text-2xl font-bold text-sky-300 font-mono">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button id="btnPlayAgain" class="gold-btn rounded-2xl py-2.5 font-bold text-sm">再挑戰一次</button>
+        <button id="btnSwitchExploreAfter" class="glass-btn rounded-2xl py-2.5 text-sm text-slate-200">前往自由探索</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中央浮動提示訊息（Toast） -->
+  <div id="toast" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none">
+    <div id="toastContent" class="glass-panel rounded-2xl px-5 py-3 text-sm sm:text-base font-semibold text-white border-sky-400/50 shadow-2xl">
+      找到目標！
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     * 星海尋蹤 (Star Hunter) - 核心邏輯與星空繪製引擎
+     * ============================================================
+     */
+
+    // ------------------------------------------------------------
+    // 1. Web Audio API 音效合成器（無需外部音檔）
+    // ------------------------------------------------------------
+    class StarAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration = 0.25, type = 'sine', volume = 0.12, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playClick() {
+        this.playTone(580, 0.09, 'sine', 0.06, 760);
+      }
+
+      playSuccess() {
+        if (!this.enabled) return;
+        this.playTone(523.25, 0.22, 'sine', 0.11); // C5
+        setTimeout(() => this.playTone(659.25, 0.24, 'sine', 0.11), 90); // E5
+        setTimeout(() => this.playTone(783.99, 0.36, 'triangle', 0.10), 180); // G5
+        setTimeout(() => this.playTone(1046.50, 0.55, 'sine', 0.08), 270); // C6
+      }
+
+      playError() {
+        this.playTone(220, 0.22, 'sawtooth', 0.06, 150);
+      }
+
+      playGuide() {
+        this.playTone(440, 0.3, 'sine', 0.08, 880);
+        setTimeout(() => this.playTone(880, 0.4, 'sine', 0.06, 1320), 120);
+      }
+    }
+
+    const audio = new StarAudio();
+
+    // ------------------------------------------------------------
+    // 2. 內建天文資料庫（18 個星座與深空天體）
+    // 虛擬天球世界座標：X 範圍約 [-1200, 1200], Y 範圍約 [-750, 750]
+    // ------------------------------------------------------------
+    const CELESTIAL_OBJECTS = [
+      // === 知名星座 (12) ===
+      {
+        id: 'ursa_major',
+        name: '大熊座 (北斗七星)',
+        enName: 'Ursa Major',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -420, y: -360 },
+        radius: 130,
+        distance: '約 58 - 124 光年',
+        season: '春季',
+        notable: '天樞、天璇、搖光',
+        hint: '北天著名的「勺子」形狀星群，前兩顆亮星延伸五倍距離可找到北極星。',
+        desc: '北斗七星位於大熊座的尾部與背部，呈巨大的斗勺狀。中國古代以它來辨別季節，所謂「斗柄東指，天下皆春」。',
+        stars: [
+          { x: -500, y: -380, mag: 1.8, color: '#ffe4b5' }, // 0 天樞
+          { x: -495, y: -310, mag: 2.3, color: '#e0f2fe' }, // 1 天璇
+          { x: -415, y: -305, mag: 2.4, color: '#f8fafc' }, // 2 天璣
+          { x: -405, y: -360, mag: 3.3, color: '#f8fafc' }, // 3 天權
+          { x: -345, y: -378, mag: 1.8, color: '#e0f2fe' }, // 4 玉衡
+          { x: -290, y: -405, mag: 2.2, color: '#e0f2fe' }, // 5 開陽
+          { x: -225, y: -375, mag: 1.9, color: '#bae6fd' }, // 6 搖光
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]
+      },
+      {
+        id: 'ursa_minor',
+        name: '小熊座 (北極星)',
+        enName: 'Ursa Minor',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -200, y: -560 },
+        radius: 105,
+        distance: '北極星約 433 光年',
+        season: '全年',
+        notable: '北極星 (勾陳一)',
+        hint: '位於天球北極附近，形狀像一把小勺子，手柄末端就是著名的北極星。',
+        desc: '小熊座最著名的恆星「北極星」幾乎正對著地球自轉軸北端，是北半球旅人千年來最重要的夜間導航指標。',
+        stars: [
+          { x: -135, y: -595, mag: 2.0, color: '#fef08a' }, // 0 北極星
+          { x: -185, y: -575, mag: 4.3, color: '#f8fafc' }, // 1
+          { x: -220, y: -555, mag: 4.2, color: '#f8fafc' }, // 2
+          { x: -250, y: -525, mag: 3.0, color: '#e0f2fe' }, // 3
+          { x: -285, y: -535, mag: 2.1, color: '#fed7aa' }, // 4 帝星
+          { x: -295, y: -500, mag: 3.1, color: '#e0f2fe' }, // 5
+          { x: -255, y: -490, mag: 4.3, color: '#f8fafc' }, // 6
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
+      },
+      {
+        id: 'orion',
+        name: '獵戶座',
+        enName: 'Orion',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 180, y: 120 },
+        radius: 135,
+        distance: '約 243 - 1,344 光年',
+        season: '冬季',
+        notable: '參宿四、參宿七',
+        hint: '腰帶上有三顆排成一直線的亮星，肩部泛紅、腳部泛藍，冬季最容易辨認。',
+        desc: '獵戶座是全天最壯麗的星座之一。左上角的「參宿四」是瀕臨超新星爆發的紅超巨星，右下角的「參宿七」則是熾熱的藍超巨星。',
+        stars: [
+          { x: 120, y: 30, mag: 0.4, color: '#fb923c' },  // 0 參宿四 (紅)
+          { x: 235, y: 45, mag: 1.6, color: '#bae6fd' },  // 1 參宿五
+          { x: 155, y: 125, mag: 2.2, color: '#e0f2fe' }, // 2 腰帶1
+          { x: 180, y: 118, mag: 1.7, color: '#bae6fd' }, // 3 腰帶2
+          { x: 205, y: 110, mag: 1.8, color: '#bae6fd' }, // 4 腰帶3
+          { x: 130, y: 215, mag: 2.1, color: '#e0f2fe' }, // 5 參宿六
+          { x: 245, y: 225, mag: 0.1, color: '#7dd3fc' }, // 6 參宿七 (藍)
+        ],
+        lines: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6]]
+      },
+      {
+        id: 'cassiopeia',
+        name: '仙后座',
+        enName: 'Cassiopeia',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 280, y: -480 },
+        radius: 115,
+        distance: '約 55 - 615 光年',
+        season: '秋季',
+        notable: '王良四、策星',
+        hint: '在北極星的另一側，五顆亮星排成非常醒目的「W」或「M」字形。',
+        desc: '仙后座與北斗七星隔著北極星遙遙相對，是秋季夜空中尋找北方的重要指標，且整個星座就座落在璀璨的銀河帶上。',
+        stars: [
+          { x: 195, y: -495, mag: 2.3, color: '#f8fafc' },
+          { x: 235, y: -445, mag: 2.2, color: '#fed7aa' },
+          { x: 280, y: -478, mag: 2.1, color: '#bae6fd' },
+          { x: 325, y: -438, mag: 2.7, color: '#e0f2fe' },
+          { x: 365, y: -490, mag: 3.4, color: '#e0f2fe' },
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,4]]
+      },
+      {
+        id: 'scorpius',
+        name: '天蠍座',
+        enName: 'Scorpius',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -580, y: 290 },
+        radius: 145,
+        distance: '心宿二約 550 光年',
+        season: '夏季',
+        notable: '心宿二 (大火星)',
+        hint: '夏季南方低空，擁有長長的彎曲蠍尾與一顆泛著紅光的「心臟」。',
+        desc: '天蠍座是夏季夜空最具代表性的黃道星座。心臟位置的「心宿二」被古人稱為「大火星」，它是一顆體積遠大於太陽的紅超巨星。',
+        stars: [
+          { x: -645, y: 175, mag: 2.6, color: '#e0f2fe' },
+          { x: -660, y: 215, mag: 2.3, color: '#bae6fd' },
+          { x: -645, y: 255, mag: 2.9, color: '#e0f2fe' },
+          { x: -600, y: 245, mag: 0.9, color: '#f87171' }, // 心宿二
+          { x: -570, y: 295, mag: 2.8, color: '#e0f2fe' },
+          { x: -555, y: 355, mag: 2.3, color: '#bae6fd' },
+          { x: -510, y: 395, mag: 3.0, color: '#e0f2fe' },
+          { x: -465, y: 385, mag: 1.9, color: '#fef08a' },
+          { x: -455, y: 340, mag: 1.6, color: '#bae6fd' }, // 尾宿八
+        ],
+        lines: [[0,3],[1,3],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]]
+      },
+      {
+        id: 'cygnus',
+        name: '天鵝座',
+        enName: 'Cygnus',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -75, y: -150 },
+        radius: 135,
+        distance: '天津四約 2,600 光年',
+        season: '夏季',
+        notable: '天津四、輦道增七',
+        hint: '展翅飛翔在銀河中的「北十字」，最亮的星是夏季大三角的頂點之一。',
+        desc: '天鵝座橫跨於夏季銀河之上，形狀宛如一個大十字架。尾部的「天津四」是夜空中極為明亮的藍白色超巨星。',
+        stars: [
+          { x: -75, y: -235, mag: 1.3, color: '#e0f2fe' }, // 0 天津四
+          { x: -75, y: -155, mag: 2.2, color: '#fef9c3' }, // 1 中心
+          { x: -75, y: -55, mag: 3.1, color: '#fde047' },  // 2 輦道增七
+          { x: -175, y: -145, mag: 2.5, color: '#fed7aa' },// 3 左翼
+          { x: 25, y: -165, mag: 2.9, color: '#e0f2fe' },  // 4 右翼
+        ],
+        lines: [[0,1],[1,2],[3,1],[1,4]]
+      },
+      {
+        id: 'lyra',
+        name: '天琴座',
+        enName: 'Lyra',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -290, y: -80 },
+        radius: 85,
+        distance: '織女星約 25 光年',
+        season: '夏季',
+        notable: '織女星 (Vega)',
+        hint: '體積雖小卻極為明亮，擁有著名的青白色亮星「織女星」與小平行四邊形。',
+        desc: '天琴座是北天著名的星座，織女星距離地球僅約 25 光年，是「夏季大三角」中最亮的一顆星，也是中國七夕傳說的主角之一。',
+        stars: [
+          { x: -305, y: -125, mag: 0.0, color: '#bae6fd' }, // 織女星
+          { x: -280, y: -95, mag: 4.3, color: '#e0f2fe' },
+          { x: -295, y: -60, mag: 3.5, color: '#e0f2fe' },
+          { x: -265, y: -45, mag: 3.2, color: '#e0f2fe' },
+          { x: -250, y: -80, mag: 4.1, color: '#f8fafc' },
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,4],[4,1]]
+      },
+      {
+        id: 'aquila',
+        name: '天鷹座',
+        enName: 'Aquila',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -245, y: 120 },
+        radius: 105,
+        distance: '牛郎星約 16.7 光年',
+        season: '夏季',
+        notable: '牛郎星 (河鼓二)',
+        hint: '位於銀河東岸，與織女星隔河相望，最亮星兩旁各有一顆伴星像擔著扁擔。',
+        desc: '天鷹座中的「牛郎星」自轉極快，因此赤道微微隆起呈扁球狀。它與織女星、天津四共同構成「夏季大三角」。',
+        stars: [
+          { x: -245, y: 105, mag: 0.8, color: '#fef9c3' }, // 牛郎星
+          { x: -265, y: 82, mag: 2.7, color: '#fed7aa' },
+          { x: -225, y: 128, mag: 3.7, color: '#f8fafc' },
+          { x: -305, y: 145, mag: 3.0, color: '#e0f2fe' },
+          { x: -185, y: 160, mag: 3.4, color: '#e0f2fe' },
+        ],
+        lines: [[1,0],[0,2],[0,3],[0,4]]
+      },
+      {
+        id: 'gemini',
+        name: '雙子座',
+        enName: 'Gemini',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 430, y: -30 },
+        radius: 120,
+        distance: '北河三約 34 光年',
+        season: '冬季',
+        notable: '北河二、北河三',
+        hint: '位於獵戶座的東北方，有兩顆並排的明亮恆星象徵雙胞胎兄弟的頭部。',
+        desc: '雙子座最亮的兩顆星分別是「北河二」（六合星系統）與「北河三」（橙色巨星），在冬季星空呈現並肩而行的雙人輪廓。',
+        stars: [
+          { x: 405, y: -115, mag: 1.6, color: '#e0f2fe' }, // 北河二
+          { x: 455, y: -105, mag: 1.1, color: '#fdba74' }, // 北河三
+          { x: 395, y: -40, mag: 3.5, color: '#f8fafc' },
+          { x: 465, y: -25, mag: 3.6, color: '#f8fafc' },
+          { x: 380, y: 45, mag: 3.0, color: '#e0f2fe' },
+          { x: 475, y: 55, mag: 1.9, color: '#e0f2fe' },
+        ],
+        lines: [[0,1],[0,2],[2,4],[1,3],[3,5],[2,3]]
+      },
+      {
+        id: 'leo',
+        name: '獅子座',
+        enName: 'Leo',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 680, y: -20 },
+        radius: 130,
+        distance: '軒轅十四約 79 光年',
+        season: '春季',
+        notable: '軒轅十四、五帝座一',
+        hint: '頭部宛如一個倒置的問號（鐮刀），底部最亮星是獅子的心臟。',
+        desc: '獅子座是春季星空的霸主，由一個「反問號」構成獅頭，加上後方的直角三角形獅身，造型非常生動傳神。',
+        stars: [
+          { x: 615, y: -110, mag: 3.0, color: '#fed7aa' },
+          { x: 590, y: -80, mag: 3.4, color: '#f8fafc' },
+          { x: 605, y: -40, mag: 2.0, color: '#fef08a' },
+          { x: 635, y: -15, mag: 3.5, color: '#f8fafc' },
+          { x: 625, y: 35, mag: 1.4, color: '#bae6fd' }, // 軒轅十四
+          { x: 715, y: -5, mag: 2.6, color: '#e0f2fe' },
+          { x: 765, y: 25, mag: 2.1, color: '#e0f2fe' }, // 五帝座一
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,4]]
+      },
+      {
+        id: 'pegasus',
+        name: '飛馬座',
+        enName: 'Pegasus',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 540, y: -330 },
+        radius: 120,
+        distance: '約 97 - 335 光年',
+        season: '秋季',
+        notable: '秋季四邊形',
+        hint: '秋季夜空中一個非常巨大且端正的方形星群，像是天空中的一個大窗口。',
+        desc: '飛馬座最容易辨識的特徵是「秋季四邊形」（室宿一、室宿二、壁宿一、壁宿二），這片天區也指引著尋找仙女座星系的方向。',
+        stars: [
+          { x: 470, y: -395, mag: 2.4, color: '#fed7aa' },
+          { x: 605, y: -395, mag: 2.1, color: '#bae6fd' },
+          { x: 605, y: -265, mag: 2.8, color: '#e0f2fe' },
+          { x: 470, y: -265, mag: 2.5, color: '#e0f2fe' },
+          { x: 410, y: -240, mag: 2.4, color: '#fdba74' },
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,0],[3,4]]
+      },
+      {
+        id: 'crux',
+        name: '南十字座',
+        enName: 'Crux',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 350, y: 470 },
+        radius: 90,
+        distance: '約 88 - 364 光年',
+        season: '春季/南半球全年',
+        notable: '十字架二、十字架三',
+        hint: '全天面積最小的星座，卻由四顆極為明亮的星排列成醒目的十字架。',
+        desc: '南十字座是南半球最具代表性的星座，將其長軸向下延伸約四倍半即可找到天球南極，地位等同北半球的北極星。',
+        stars: [
+          { x: 350, y: 410, mag: 1.6, color: '#fb923c' }, // 十字架一
+          { x: 350, y: 530, mag: 0.8, color: '#7dd3fc' }, // 十字架二
+          { x: 300, y: 460, mag: 1.3, color: '#bae6fd' }, // 十字架三
+          { x: 398, y: 455, mag: 2.8, color: '#e0f2fe' }, // 十字架四
+        ],
+        lines: [[0,1],[2,3]]
+      },
+
+      // === 星系與深空天體 (6) ===
+      {
+        id: 'm31',
+        name: '仙女座星系 (M31)',
+        enName: 'Andromeda Galaxy',
+        category: 'galaxy',
+        typeLabel: '螺旋星系',
+        center: { x: 465, y: -465 },
+        radius: 58,
+        distance: '約 254 萬光年',
+        season: '秋季',
+        notable: '距離銀河系最近的大型星系',
+        hint: '位於仙后座與飛馬座附近，是人類肉眼可見最遙遠的巨大螺旋星系。',
+        desc: '【由來與故事】在希臘神話中，安德洛墨達（仙女座）是依索比亞公主，被海神獻祭給海怪，最後由英雄珀爾修斯救下。科學上，仙女座星系包含約一兆顆恆星，預計約 45 億年後將與銀河系合併。',
+        visual: {
+          type: 'spiral',
+          core: '#fff7d6',
+          inner: '#f9a8d4',
+          mid: '#c084fc',
+          outer: '#38bdf8',
+          halo: '#1e1b4b',
+          angle: -0.55,
+          size: 42
+        }
+      },
+      {
+        id: 'm42',
+        name: '獵戶座大星雲 (M42)',
+        enName: 'Orion Nebula',
+        category: 'nebula',
+        typeLabel: '發射星雲',
+        center: { x: 185, y: 175 },
+        radius: 46,
+        distance: '約 1,344 光年',
+        season: '冬季',
+        notable: '恆星誕生搖籃',
+        hint: '就在獵戶座腰帶三星的下方，呈現迷人的粉紫色發光雲氣。',
+        desc: '【由來與故事】古時天文學家曾誤以為它是一顆模糊的星，直到 1610 年法國天文學家佩雷斯克用望遠鏡才確認它是彌漫星雲。內部正有數百顆年輕恆星與原行星盤在氣體塵埃中誕生。',
+        visual: {
+          type: 'nebula',
+          core: '#fef08a',
+          inner: '#f472b6',
+          mid: '#a855f7',
+          outer: '#2dd4bf',
+          halo: '#1e3a8a',
+          size: 32
+        }
+      },
+      {
+        id: 'm45',
+        name: '昴宿星團 (M45)',
+        enName: 'Pleiades',
+        category: 'cluster',
+        typeLabel: '疏散星團',
+        center: { x: 35, y: -35 },
+        radius: 48,
+        distance: '約 444 光年',
+        season: '冬季',
+        notable: '七姊妹星團',
+        hint: '位於獵戶座的右上方，由一群緊密聚集、散發冰藍色光芒的年輕恆星組成。',
+        desc: '【由來與故事】希臘神話稱其為擎天神阿特拉斯的七位女兒「七姊妹」；日本則稱它為「昴（Subaru）」。它由一群僅約一億歲的熾熱藍白色恆星組成，周圍環繞著夢幻的反射星雲。',
+        visual: {
+          type: 'cluster',
+          core: '#f0f9ff',
+          inner: '#7dd3fc',
+          mid: '#60a5fa',
+          outer: '#312e81',
+          size: 30
+        }
+      },
+      {
+        id: 'm51',
+        name: '漩渦星系 (M51)',
+        enName: 'Whirlpool Galaxy',
+        category: 'galaxy',
+        typeLabel: '螺旋星系',
+        center: { x: -255, y: -310 },
+        radius: 48,
+        distance: '約 3,100 萬光年',
+        season: '春季',
+        notable: '經典正對地球的螺旋臂',
+        hint: '位於北斗七星「斗柄末端」搖光星的下方附近，擁有清晰的螺旋結構。',
+        desc: '【由來與故事】1773 年由梅西耶發現，1845 年羅斯勳爵首度繪出它的旋渦構造，成為史上第一個被辨認出螺旋結構的星系。其旋臂與伴星系交互作用，呈現出鮮明的粉紅恆星形成區與藍紫旋臂。',
+        visual: {
+          type: 'spiral',
+          core: '#fef9c3',
+          inner: '#fb7185',
+          mid: '#818cf8',
+          outer: '#22d3ee',
+          halo: '#0f172a',
+          angle: 0.25,
+          size: 32
+        }
+      },
+      {
+        id: 'm33',
+        name: '三角座星系 (M33)',
+        enName: 'Triangulum Galaxy',
+        category: 'galaxy',
+        typeLabel: '螺旋星系',
+        center: { x: 645, y: -480 },
+        radius: 48,
+        distance: '約 273 萬光年',
+        season: '秋季',
+        notable: '本星系群第三大星系',
+        hint: '在仙女座星系與飛馬座的另一側，屬於本星系群中的大型螺旋星系。',
+        desc: '【由來與故事】三角座星系最早在 1654 年前就被記錄下來，規模僅次於仙女座星系與我們的銀河系。它擁有極高的恆星形成率，翡翠青與玫紅色的電離氫區在藍色旋臂中閃爍生輝。',
+        visual: {
+          type: 'spiral',
+          core: '#fffbeb',
+          inner: '#34d399',
+          mid: '#22d3ee',
+          outer: '#818cf8',
+          halo: '#1e1b4b',
+          angle: 0.7,
+          size: 30
+        }
+      },
+      {
+        id: 'sgr_a',
+        name: '銀河中心 (人馬座A*)',
+        enName: 'Galactic Center / Sgr A*',
+        category: 'blackhole',
+        typeLabel: '超大質量黑洞',
+        center: { x: -410, y: 265 },
+        radius: 56,
+        distance: '約 26,670 光年',
+        season: '夏季',
+        notable: '銀河系的引力心臟',
+        hint: '位於夏季銀河最寬最亮的核心處，緊鄰天蝎座的尾巴旁。',
+        desc: '【由來與故事】人馬座 A* 是位於銀河系中心的超大質量黑洞，質量約為太陽的 430 萬倍。2022 年事件視界望遠鏡合作組織首度公布它的剪影影像，周圍熾熱的吸積盤閃耀著金橙與赤紅光芒。',
+        visual: {
+          type: 'blackhole',
+          core: '#020617',
+          inner: '#fde047',
+          mid: '#f97316',
+          outer: '#be123c',
+          halo: '#4c0519',
+          size: 32
+        }
+      }
+    ];
+
+    // ------------------------------------------------------------
+    // 3. 畫布與相機狀態
+    // ------------------------------------------------------------
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const camera = {
+      x: 0,
+      y: -80,
+      zoom: 0.85,
+      targetX: 0,
+      targetY: -80,
+      targetZoom: 0.85,
+      minZoom: 0.42,
+      maxZoom: 2.6,
+      isDragging: false,
+      dragMoved: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    // 背景隨機閃爍恆星
+    const bgStars = [];
+    for (let i = 0; i < 650; i++) {
+      bgStars.push({
+        x: (Math.random() - 0.5) * 2800,
+        y: (Math.random() - 0.5) * 1900,
+        size: Math.random() * 1.8 + 0.4,
+        alpha: Math.random() * 0.65 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.025 + 0.008,
+        color: ['#ffffff', '#e0f2fe', '#fef3c7', '#ddd6fe'][Math.floor(Math.random() * 4)]
+      });
+    }
+
+    // 銀河帶微粒雲氣
+    const milkyWayParticles = [];
+    for (let i = 0; i < 160; i++) {
+      const t = (Math.random() - 0.5) * 2200;
+      const spread = (Math.random() - 0.5) * 320;
+      // 斜向穿過天球
+      milkyWayParticles.push({
+        x: t * 0.85 - spread * 0.5,
+        y: -t * 0.5 + spread * 0.85,
+        r: Math.random() * 130 + 60,
+        alpha: Math.random() * 0.032 + 0.01,
+        hue: Math.random() > 0.35 ? '186, 230, 253' : '196, 181, 253'
+      });
+    }
+
+    // 點擊波紋特效（答對金色 / 答錯紅色）
+    const ripples = [];
+
+    // 遊戲狀態
+    const state = {
+      mode: 'challenge', // 'challenge' | 'explore'
+      showLines: true,
+      showGrid: true,
+      showLabels: false,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      maxAttemptsPerQuestion: 3,
+      attemptsLeft: 3,
+      questionResolved: false,
+      isTimed: false,
+      timeLeft: 60,
+      timerInterval: null,
+      currentTarget: null,
+      guideActive: false,
+      guideTimer: 0,
+      celebrationObj: null,
+      celebrationTimer: 0,
+      hoveredObj: null,
+      selectedObj: null,
+      questionPool: []
+    };
+
+    // 夢幻星塵粒子（答對慶祝特效）
+    const sparkles = [];
+    const scoreBoard = document.getElementById('scoreBoard');
+    const scoreValue = document.getElementById('scoreValue');
+    const streakValue = document.getElementById('streakValue');
+    const timerWrapper = document.getElementById('timerWrapper');
+    const timerValue = document.getElementById('timerValue');
+    const btnSound = document.getElementById('btnSound');
+    const soundIcon = document.getElementById('soundIcon');
+
+    const missionPanel = document.getElementById('missionPanel');
+    const exploreBanner = document.getElementById('exploreBanner');
+    const targetTypeBadge = document.getElementById('targetTypeBadge');
+    const targetName = document.getElementById('targetName');
+    const targetEnName = document.getElementById('targetEnName');
+    const targetHint = document.getElementById('targetHint');
+    const livesDisplay = document.getElementById('livesDisplay');
+    const livesStars = document.getElementById('livesStars');
+    const timedToggleBadge = document.getElementById('timedToggleBadge');
+    const timedToggleText = document.getElementById('timedToggleText');
+    const btnGuide = document.getElementById('btnGuide');
+    const btnSkip = document.getElementById('btnSkip');
+    const feedbackBadge = document.getElementById('feedbackBadge');
+
+    const btnToggleLines = document.getElementById('btnToggleLines');
+    const btnToggleGrid = document.getElementById('btnToggleGrid');
+    const btnToggleLabels = document.getElementById('btnToggleLabels');
+    const btnZoomIn = document.getElementById('btnZoomIn');
+    const btnZoomOut = document.getElementById('btnZoomOut');
+    const btnResetView = document.getElementById('btnResetView');
+
+    const coordText = document.getElementById('coordText');
+    const zoomText = document.getElementById('zoomText');
+
+    const infoCard = document.getElementById('infoCard');
+    const infoTypeBadge = document.getElementById('infoTypeBadge');
+    const infoSeason = document.getElementById('infoSeason');
+    const infoTitle = document.getElementById('infoTitle');
+    const infoSubtitle = document.getElementById('infoSubtitle');
+    const infoDistance = document.getElementById('infoDistance');
+    const infoNotable = document.getElementById('infoNotable');
+    const infoDesc = document.getElementById('infoDesc');
+    const btnCloseInfo = document.getElementById('btnCloseInfo');
+    const btnFocusObject = document.getElementById('btnFocusObject');
+    const btnNextFromInfo = document.getElementById('btnNextFromInfo');
+
+    const resultModal = document.getElementById('resultModal');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSubtitle = document.getElementById('resultSubtitle');
+    const finalScore = document.getElementById('finalScore');
+    const finalBestStreak = document.getElementById('finalBestStreak');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnSwitchExploreAfter = document.getElementById('btnSwitchExploreAfter');
+
+    const toast = document.getElementById('toast');
+    const toastContent = document.getElementById('toastContent');
+    let toastTimeout = null;
+
+    // ------------------------------------------------------------
+    // 5. 視窗調整與座標轉換
+    // ------------------------------------------------------------
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - width / 2) / camera.zoom + camera.x,
+        y: (sy - height / 2) / camera.zoom + camera.y
+      };
+    }
+
+    function worldToScreen(wx, wy) {
+      return {
+        x: (wx - camera.x) * camera.zoom + width / 2,
+        y: (wy - camera.y) * camera.zoom + height / 2
+      };
+    }
+
+    function clampCamera() {
+      camera.targetX = Math.max(-1050, Math.min(1050, camera.targetX));
+      camera.targetY = Math.max(-720, Math.min(720, camera.targetY));
+      camera.targetZoom = Math.max(camera.minZoom, Math.min(camera.maxZoom, camera.targetZoom));
+    }
+
+    // ------------------------------------------------------------
+    // 6. UI 與提示工具
+    // ------------------------------------------------------------
+    function showToast(msg, colorClass = 'text-amber-300') {
+      toastContent.className = `glass-panel rounded-2xl px-5 py-3 text-sm sm:text-base font-semibold shadow-2xl border-sky-400/50 ${colorClass}`;
+      toastContent.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 1550);
+    }
+
+    function showInfoCard(obj, showNextBtn = false) {
+      state.selectedObj = obj;
+      infoTypeBadge.textContent = obj.typeLabel;
+      infoSeason.textContent = `最佳觀測：${obj.season}`;
+      infoTitle.textContent = obj.name;
+      infoSubtitle.textContent = obj.enName;
+      infoDistance.textContent = obj.distance;
+      infoNotable.textContent = obj.notable;
+      infoDesc.textContent = obj.desc;
+      btnNextFromInfo.classList.toggle('hidden', !showNextBtn);
+      infoCard.classList.remove('hidden');
+    }
+
+    function hideInfoCard() {
+      infoCard.classList.add('hidden');
+    }
+
+    function updateHUD() {
+      scoreValue.textContent = state.score;
+      streakValue.textContent = state.streak;
+      if (livesStars) {
+        livesStars.textContent =
+          '⭐'.repeat(Math.max(0, state.attemptsLeft)) +
+          '☆'.repeat(Math.max(0, state.maxAttemptsPerQuestion - state.attemptsLeft));
+      }
+      timerWrapper.classList.toggle('hidden', !state.isTimed);
+      timerWrapper.classList.toggle('flex', state.isTimed);
+      timerValue.textContent = `${state.timeLeft}s`;
+    }
+
+    function spawnCelebration(obj) {
+      state.celebrationObj = obj;
+      state.celebrationTimer = 180; // 約 3 秒持續夢幻發光
+      const colors = ['#fde047', '#f9a8d4', '#7dd3fc', '#c084fc', '#5eead4', '#ffffff'];
+      for (let i = 0; i < 48; i++) {
+        const angle = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.2 + Math.random() * 3.8;
+        sparkles.push({
+          x: obj.center.x + (Math.random() - 0.5) * 20,
+          y: obj.center.y + (Math.random() - 0.5) * 20,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.8 + Math.random() * 3.2,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.012,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 7. 遊戲流程控制
+    // ------------------------------------------------------------
+    function refillPool() {
+      state.questionPool = [...CELESTIAL_OBJECTS].sort(() => Math.random() - 0.5);
+    }
+
+    function nextQuestion() {
+      hideInfoCard();
+      state.guideActive = false;
+      state.questionResolved = false;
+      state.attemptsLeft = state.maxAttemptsPerQuestion;
+      state.celebrationObj = null;
+      state.celebrationTimer = 0;
+      feedbackBadge.classList.add('hidden');
+
+      if (state.questionPool.length === 0) {
+        refillPool();
+      }
+      const next = state.questionPool.pop();
+      state.currentTarget = next;
+
+      targetTypeBadge.textContent = next.typeLabel;
+      targetName.textContent = next.name;
+      targetEnName.textContent = `(${next.enName})`;
+      targetHint.textContent = `💡 提示：${next.hint}`;
+      updateHUD();
+    }
+
+    function startChallenge(isTimed = state.isTimed) {
+      state.mode = 'challenge';
+      state.isTimed = isTimed;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.attemptsLeft = state.maxAttemptsPerQuestion;
+      state.questionResolved = false;
+      state.timeLeft = 60;
+      state.guideActive = false;
+
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      if (state.isTimed) {
+        state.timerInterval = setInterval(() => {
+          state.timeLeft--;
+          updateHUD();
+          if (state.timeLeft <= 0) {
+            clearInterval(state.timerInterval);
+            endGame('時間到！', '你的 60 秒極限觀測已完成。');
+          }
+        }, 1000);
+      }
+
+      elModeSubtitle.textContent = isTimed ? '尋星挑戰模式 (60秒限時)' : '尋星挑戰模式';
+      btnModeChallenge.classList.add('active');
+      btnModeExplore.classList.remove('active');
+      scoreBoard.classList.remove('hidden');
+      missionPanel.classList.remove('hidden');
+      exploreBanner.classList.add('hidden');
+      resultModal.classList.add('hidden');
+      timedToggleText.textContent = isTimed ? '⏱ 60秒限時' : '♾ 自由節奏';
+
+      // 挑戰模式預設關閉標籤，增加尋星樂趣
+      state.showLabels = false;
+      btnToggleLabels.classList.remove('active');
+
+      refillPool();
+      updateHUD();
+      nextQuestion();
+    }
+
+    function startExplore() {
+      state.mode = 'explore';
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.guideActive = false;
+
+      elModeSubtitle.textContent = '自由探索模式';
+      btnModeExplore.classList.add('active');
+      btnModeChallenge.classList.remove('active');
+      scoreBoard.classList.add('hidden');
+      missionPanel.classList.add('hidden');
+      exploreBanner.classList.remove('hidden');
+      resultModal.classList.add('hidden');
+
+      // 自由探索預設開啟標籤
+      state.showLabels = true;
+      btnToggleLabels.classList.add('active');
+    }
+
+    function endGame(title, subtitle) {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      resultTitle.textContent = title;
+      resultSubtitle.textContent = subtitle;
+      finalScore.textContent = state.score;
+      finalBestStreak.textContent = state.bestStreak;
+      resultModal.classList.remove('hidden');
+    }
+
+    function focusOnObject(obj) {
+      camera.targetX = obj.center.x;
+      camera.targetY = obj.center.y;
+      camera.targetZoom = obj.category === 'constellation' ? 1.15 : 1.55;
+      clampCamera();
+    }
+
+    // ------------------------------------------------------------
+    // 8. 互動事件處理（滑鼠拖曳、觸控滑動、點擊偵測）
+    // ------------------------------------------------------------
+    function hitTest(worldX, worldY) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const obj of CELESTIAL_OBJECTS) {
+        const dx = worldX - obj.center.x;
+        const dy = worldY - obj.center.y;
+        const dist = Math.hypot(dx, dy);
+        // 給予一點觸控容錯半徑
+        const hitRadius = Math.max(obj.radius * 0.92, 52 / camera.zoom);
+        if (dist <= hitRadius && dist < bestDist) {
+          bestDist = dist;
+          best = obj;
+        }
+      }
+      return best;
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      const world = screenToWorld(clientX, clientY);
+      const hit = hitTest(world.x, world.y);
+
+      if (state.mode === 'explore') {
+        if (hit) {
+          audio.playClick();
+          showInfoCard(hit, false);
+          ripples.push({ x: hit.center.x, y: hit.center.y, r: 10, maxR: 75, alpha: 1, color: '#38bdf8' });
+        } else {
+          hideInfoCard();
+        }
+        return;
+      }
+
+      // 挑戰模式
+      if (!state.currentTarget || state.questionResolved) return;
+
+      if (hit && hit.id === state.currentTarget.id) {
+        // 答對！
+        audio.playSuccess();
+        state.questionResolved = true;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        const attemptBonus = state.attemptsLeft * 15;
+        const bonus = (state.guideActive ? 60 : 100) + (state.streak - 1) * 20 + attemptBonus;
+        state.score += bonus;
+        state.guideActive = false;
+
+        updateHUD();
+        spawnCelebration(hit);
+        ripples.push({ x: hit.center.x, y: hit.center.y, r: 12, maxR: 150, alpha: 1, color: '#fbbf24' });
+        ripples.push({ x: hit.center.x, y: hit.center.y, r: 6, maxR: 110, alpha: 0.9, color: '#f472b6' });
+        showToast(`🎉 找到了！${hit.name} (+${bonus})`, 'text-amber-300');
+        showInfoCard(hit, true);
+        focusOnObject(hit);
+      } else {
+        // 答錯或點空：扣除本題機會（每題至少 3 次）
+        audio.playError();
+        state.streak = 0;
+        state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
+        ripples.push({ x: world.x, y: world.y, r: 8, maxR: 60, alpha: 1, color: '#fb7185' });
+
+        // 輕微震動回饋
+        missionPanel.classList.remove('animate-shake');
+        void missionPanel.offsetWidth;
+        missionPanel.classList.add('animate-shake');
+        updateHUD();
+
+        if (state.attemptsLeft > 0) {
+          const hitHint = hit ? `這裡是「${hit.name}」，` : '這片星空不是目標，';
+          showToast(`${hitHint}再試試看！剩餘 ${state.attemptsLeft} 次機會`, 'text-rose-300');
+          feedbackBadge.textContent = `剩餘 ${state.attemptsLeft} 次機會`;
+          feedbackBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40';
+          feedbackBadge.classList.remove('hidden');
+        } else {
+          // 第 3 次答錯：機會用盡，自動揭曉並聚焦正確目標與神話由來
+          state.questionResolved = true;
+          state.guideActive = false;
+          const target = state.currentTarget;
+          spawnCelebration(target);
+          focusOnObject(target);
+          showInfoCard(target, true);
+          showToast(`本題機會用盡，已為您標示「${target.name}」`, 'text-sky-200');
+          feedbackBadge.textContent = '已揭曉答案';
+          feedbackBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/40';
+          feedbackBadge.classList.remove('hidden');
+        }
+      }
+    }
+
+    // 滑鼠事件
+    canvas.addEventListener('mousedown', (e) => {
+      camera.isDragging = true;
+      camera.dragMoved = false;
+      camera.lastX = e.clientX;
+      camera.lastY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (camera.isDragging) {
+        const dx = e.clientX - camera.lastX;
+        const dy = e.clientY - camera.lastY;
+        if (Math.hypot(dx, dy) > 4) camera.dragMoved = true;
+        camera.targetX -= dx / camera.zoom;
+        camera.targetY -= dy / camera.zoom;
+        clampCamera();
+        camera.lastX = e.clientX;
+        camera.lastY = e.clientY;
+      } else {
+        const world = screenToWorld(e.clientX, e.clientY);
+        state.hoveredObj = hitTest(world.x, world.y);
+        canvas.style.cursor = state.hoveredObj ? 'pointer' : 'grab';
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (camera.isDragging && !camera.dragMoved) {
+        handleCanvasTap(e.clientX, e.clientY);
+      }
+      camera.isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+      camera.targetZoom *= zoomFactor;
+      clampCamera();
+    }, { passive: false });
+
+    // 觸控事件（單指拖曳 + 點擊 + 雙指縮放）
+    let lastPinchDist = null;
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        camera.isDragging = true;
+        camera.dragMoved = false;
+        camera.lastX = e.touches[0].clientX;
+        camera.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        camera.isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lastPinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && camera.isDragging) {
+        const dx = e.touches[0].clientX - camera.lastX;
+        const dy = e.touches[0].clientY - camera.lastY;
+        if (Math.hypot(dx, dy) > 5) camera.dragMoved = true;
+        camera.targetX -= dx / camera.zoom;
+        camera.targetY -= dy / camera.zoom;
+        clampCamera();
+        camera.lastX = e.touches[0].clientX;
+        camera.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2 && lastPinchDist) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        camera.targetZoom *= dist / lastPinchDist;
+        clampCamera();
+        lastPinchDist = dist;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        if (camera.isDragging && !camera.dragMoved) {
+          handleCanvasTap(camera.lastX, camera.lastY);
+        }
+        camera.isDragging = false;
+        lastPinchDist = null;
+      }
+    });
+
+    // ------------------------------------------------------------
+    // 9. 按鈕事件綁定
+    // ------------------------------------------------------------
+    btnModeChallenge.addEventListener('click', () => {
+      audio.playClick();
+      startChallenge(state.isTimed);
+    });
+
+    btnModeExplore.addEventListener('click', () => {
+      audio.playClick();
+      startExplore();
+    });
+
+    btnSound.addEventListener('click', () => {
+      audio.enabled = !audio.enabled;
+      soundIcon.textContent = audio.enabled ? '🔊' : '🔇';
+      if (audio.enabled) audio.playClick();
+    });
+
+    timedToggleBadge.addEventListener('click', () => {
+      audio.playClick();
+      startChallenge(!state.isTimed);
+    });
+
+    btnGuide.addEventListener('click', () => {
+      if (!state.currentTarget) return;
+      audio.playGuide();
+      state.guideActive = true;
+      state.guideTimer = 1;
+      showToast('✨ 星光指引已啟動，請跟隨金色箭頭方向', 'text-amber-300');
+    });
+
+    btnSkip.addEventListener('click', () => {
+      audio.playClick();
+      state.streak = 0;
+      updateHUD();
+      nextQuestion();
+    });
+
+    btnToggleLines.addEventListener('click', () => {
+      audio.playClick();
+      state.showLines = !state.showLines;
+      btnToggleLines.classList.toggle('active', state.showLines);
+    });
+
+    btnToggleGrid.addEventListener('click', () => {
+      audio.playClick();
+      state.showGrid = !state.showGrid;
+      btnToggleGrid.classList.toggle('active', state.showGrid);
+    });
+
+    btnToggleLabels.addEventListener('click', () => {
+      audio.playClick();
+      state.showLabels = !state.showLabels;
+      btnToggleLabels.classList.toggle('active', state.showLabels);
+    });
+
+    btnZoomIn.addEventListener('click', () => {
+      camera.targetZoom *= 1.25;
+      clampCamera();
+    });
+
+    btnZoomOut.addEventListener('click', () => {
+      camera.targetZoom *= 0.8;
+      clampCamera();
+    });
+
+    btnResetView.addEventListener('click', () => {
+      audio.playClick();
+      camera.targetX = 0;
+      camera.targetY = -80;
+      camera.targetZoom = 0.85;
+      clampCamera();
+    });
+
+    btnCloseInfo.addEventListener('click', hideInfoCard);
+    btnFocusObject.addEventListener('click', () => {
+      if (state.selectedObj) focusOnObject(state.selectedObj);
+    });
+    btnNextFromInfo.addEventListener('click', () => {
+      audio.playClick();
+      nextQuestion();
+    });
+
+    btnPlayAgain.addEventListener('click', () => {
+      audio.playClick();
+      startChallenge(state.isTimed);
+    });
+
+    btnSwitchExploreAfter.addEventListener('click', () => {
+      audio.playClick();
+      startExplore();
+    });
+
+    // ------------------------------------------------------------
+    // 10. 星空繪製引擎
+    // ------------------------------------------------------------
+    function drawBackground() {
+      // 深邃宇宙漸層
+      const grad = ctx.createRadialGradient(width * 0.5, height * 0.45, 0, width * 0.5, height * 0.5, Math.max(width, height));
+      grad.addColorStop(0, '#0c1633');
+      grad.addColorStop(0.55, '#060c1f');
+      grad.addColorStop(1, '#02040b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function drawMilkyWay() {
+      ctx.save();
+      for (const p of milkyWayParticles) {
+        const s = worldToScreen(p.x, p.y);
+        const sr = p.r * camera.zoom;
+        if (s.x + sr < 0 || s.x - sr > width || s.y + sr < 0 || s.y - sr > height) continue;
+        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, sr);
+        g.addColorStop(0, `rgba(${p.hue}, ${p.alpha})`);
+        g.addColorStop(1, `rgba(${p.hue}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawGrid() {
+      if (!state.showGrid) return;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+      ctx.lineWidth = 1;
+
+      const step = 200;
+      for (let gx = -1200; gx <= 1200; gx += step) {
+        const p1 = worldToScreen(gx, -800);
+        const p2 = worldToScreen(gx, 800);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      for (let gy = -800; gy <= 800; gy += step) {
+        const p1 = worldToScreen(-1200, gy);
+        const p2 = worldToScreen(1200, gy);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+    function drawDeepSkyVisual(obj, sx, sy, scale, time = 0) {
+      const v = obj.visual;
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      if (v.type === 'spiral') {
+        const rot = v.angle + time * 0.0022;
+        ctx.rotate(rot);
+        ctx.scale(1, 0.52);
+        const r = v.size * scale;
+
+        // 外層夢幻多色光暈
+        const halo = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.9);
+        halo.addColorStop(0, v.core);
+        halo.addColorStop(0.22, v.inner || '#f9a8d4');
+        halo.addColorStop(0.48, v.mid || '#c084fc');
+        halo.addColorStop(0.75, v.outer || '#38bdf8');
+        halo.addColorStop(1, 'rgba(15,23,42,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 雙層漸層旋臂
+        for (let arm = 0; arm < 2; arm++) {
+          ctx.save();
+          ctx.rotate(arm * Math.PI);
+          const armGrad = ctx.createLinearGradient(0, -r, r, r);
+          armGrad.addColorStop(0, v.inner || '#f9a8d4');
+          armGrad.addColorStop(0.5, v.mid || '#a855f7');
+          armGrad.addColorStop(1, v.outer || '#38bdf8');
+          ctx.strokeStyle = armGrad;
+          ctx.globalAlpha = 0.72;
+          ctx.lineWidth = 3.2 * Math.min(1.4, scale);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.68, 0.1, Math.PI * 1.15);
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.8 * Math.min(1.4, scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.05, 0.35, Math.PI * 1.25);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // 明亮核心
+        ctx.fillStyle = '#fffdf0';
+        ctx.globalAlpha = 0.95;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (v.type === 'nebula') {
+        const r = v.size * scale;
+        // 多層電離雲漸層疊加
+        const g1 = ctx.createRadialGradient(-r * 0.2, -r * 0.1, 0, 0, 0, r * 1.75);
+        g1.addColorStop(0, v.core);
+        g1.addColorStop(0.28, v.inner || '#f472b6');
+        g1.addColorStop(0.58, v.mid || '#a855f7');
+        g1.addColorStop(0.82, v.outer || '#2dd4bf');
+        g1.addColorStop(1, 'rgba(30,58,138,0)');
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+        ctx.fill();
+
+        const g2 = ctx.createRadialGradient(r * 0.28, r * 0.18, 0, r * 0.15, r * 0.1, r * 1.2);
+        g2.addColorStop(0, 'rgba(45,212,191,0.55)');
+        g2.addColorStop(0.6, 'rgba(192,132,252,0.28)');
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(r * 0.15, r * 0.1, r * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (v.type === 'cluster') {
+        const r = v.size * scale;
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.75);
+        g.addColorStop(0, 'rgba(224,242,254,0.85)');
+        g.addColorStop(0.35, 'rgba(125,211,252,0.55)');
+        g.addColorStop(0.7, 'rgba(96,165,250,0.24)');
+        g.addColorStop(1, 'rgba(49,46,129,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+        ctx.fill();
+
+        const offsets = [[-10,-6],[7,-10],[11,4],[-5,10],[2,0],[-13,7],[1,12]];
+        for (const [ox, oy] of offsets) {
+          const sxp = ox * scale * 0.65;
+          const syp = oy * scale * 0.65;
+          const sg = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, 6 * scale);
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.5, '#bae6fd');
+          sg.addColorStop(1, 'rgba(125,211,252,0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sxp, syp, 6 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (v.type === 'blackhole') {
+        const r = v.size * scale;
+        const g = ctx.createRadialGradient(0, 0, r * 0.22, 0, 0, r * 1.8);
+        g.addColorStop(0, v.inner || '#fde047');
+        g.addColorStop(0.32, v.mid || '#f97316');
+        g.addColorStop(0.62, v.outer || '#be123c');
+        g.addColorStop(1, 'rgba(76,5,25,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#020617';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCelestialObjects(time = 0) {
+      for (const obj of CELESTIAL_OBJECTS) {
+        const isHovered = state.hoveredObj && state.hoveredObj.id === obj.id;
+        const isSelected = state.selectedObj && state.selectedObj.id === obj.id;
+        const isCelebrating = state.celebrationObj && state.celebrationObj.id === obj.id && state.celebrationTimer > 0;
+
+        if (obj.category === 'constellation') {
+          // 星座連線（答對慶祝時呈現流光脈衝漸層）
+          if (state.showLines || isHovered || isSelected || isCelebrating) {
+            ctx.save();
+            if (isCelebrating) {
+              ctx.strokeStyle = '#fde047';
+              ctx.shadowColor = '#f472b6';
+              ctx.shadowBlur = 16;
+              ctx.lineWidth = 3.2;
+            } else {
+              ctx.strokeStyle = isSelected
+                ? 'rgba(251, 191, 36, 0.85)'
+                : isHovered
+                  ? 'rgba(125, 211, 252, 0.78)'
+                  : 'rgba(148, 163, 184, 0.34)';
+              ctx.lineWidth = isSelected || isHovered ? 2.2 : 1.25;
+            }
+            for (const [a, b] of obj.lines) {
+              const p1 = worldToScreen(obj.stars[a].x, obj.stars[a].y);
+              const p2 = worldToScreen(obj.stars[b].x, obj.stars[b].y);
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 繪製恆星
+          for (const st of obj.stars) {
+            const p = worldToScreen(st.x, st.y);
+            const r = Math.max(2.1, (4.8 - st.mag * 0.82) * Math.min(1.25, Math.max(0.75, camera.zoom)));
+
+            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * (isCelebrating ? 5.2 : 3.4));
+            glow.addColorStop(0, isCelebrating ? '#fef08a' : st.color);
+            glow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * (isCelebrating ? 5.2 : 3.4), 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // 深空天體（多色漸層與旋轉旋臂）
+          const c = worldToScreen(obj.center.x, obj.center.y);
+          const celebrateBoost = isCelebrating ? 1.25 + 0.1 * Math.sin(time * 0.12) : 1;
+          drawDeepSkyVisual(obj, c.x, c.y, Math.min(1.5, Math.max(0.75, camera.zoom)) * celebrateBoost, time);
+          if (isHovered || isSelected || isCelebrating) {
+            ctx.save();
+            ctx.strokeStyle = isCelebrating || isSelected ? '#fbbf24' : '#7dd3fc';
+            ctx.lineWidth = isCelebrating ? 2.4 : 1.6;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, (isCelebrating ? 42 : 34) * Math.min(1.3, camera.zoom), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 名稱標籤
+        if (state.showLabels || isHovered || isSelected || isCelebrating) {
+          const c = worldToScreen(obj.center.x, obj.center.y);
+          const labelY = obj.category === 'constellation' ? c.y + 18 : c.y + 38 * Math.min(1.2, camera.zoom);
+          ctx.save();
+          ctx.font = `${isSelected || isHovered || isCelebrating ? '600' : '400'} 13px "Noto Sans TC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isCelebrating || isSelected ? '#fde047' : isHovered ? '#bae6fd' : 'rgba(226, 232, 240, 0.85)';
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = 6;
+          ctx.fillText(obj.name, c.x, labelY);
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawSparkles() {
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.97;
+        sp.vy *= 0.97;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        const p = worldToScreen(sp.x, sp.y);
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.color;
+        ctx.shadowColor = sp.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sp.size * sp.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function updateCoordDisplay() {
+      const ra = (((camera.x + 1200) / 2400) * 24 + 24) % 24;
+      const raH = Math.floor(ra).toString().padStart(2, '0');
+      const raM = Math.floor((ra % 1) * 60).toString().padStart(2, '0');
+      const dec = Math.round((-camera.y / 750) * 90);
+      const decStr = `${dec >= 0 ? '+' : ''}${dec}°`;
+      coordText.textContent = `RA ${raH}h ${raM}m | DEC ${decStr}`;
+      zoomText.textContent = `縮放 ${Math.round(camera.zoom * 100)}%`;
+    }
+
+    let frame = 0;
+    function renderLoop() {
+      frame++;
+
+      // 平滑插值相機移動
+      camera.x += (camera.targetX - camera.x) * 0.12;
+      camera.y += (camera.targetY - camera.y) * 0.12;
+      camera.zoom += (camera.targetZoom - camera.zoom) * 0.12;
+
+      drawBackground();
+      drawMilkyWay();
+      drawGrid();
+      drawBgStars(frame);
+      if (state.celebrationTimer > 0) state.celebrationTimer--;
+      drawCelestialObjects(frame);
+      drawSparkles();
+      drawRipples();
+      drawGuideArrow(frame);
+      updateCoordDisplay();
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // 初始化啟動
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      startChallenge(false);
+      renderLoop();
+    };
+  </script>
+</body>
+</html>
