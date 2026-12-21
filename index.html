@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>連恩 Lien En | 高雄女中 一年10班 16號</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC (繁體中文) 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind 自訂設定：融入雄女紅與高雄陽光色系 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        kghs: {
+                            red: '#D62839',      // 雄女經典活力紅
+                            light: '#FFECEE',    // 柔和櫻花粉紅背景
+                            dark: '#9E1B28',     // 深紅強調色
+                        },
+                        sun: {
+                            amber: '#F59E0B',    // 高雄陽光橘黃
+                            light: '#FEF3C7',    // 暖陽淺黃
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 玻璃擬態共用樣式 */
+        .glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px -10px rgba(214, 40, 57, 0.12);
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(214, 40, 57, 0.08);
+        }
+        /* 自訂捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f2848f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D62839;
+        }
+        /* 編輯模式發光效果 */
+        .editable-active {
+            outline: 2px dashed #D62839;
+            background-color: rgba(255, 236, 238, 0.5);
+            border-radius: 0.75rem;
+            padding: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#FFF5F5] via-[#FFFDF9] to-[#FFF1F2] text-slate-800 antialiased overflow-x-hidden relative selection:bg-kghs-red selection:text-white">
+
+    <!-- 背景裝飾性陽光與紅白光暈 (Decorative Blobs) -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-5%] w-72 h-72 md:w-96 md:h-96 bg-kghs-red/15 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+        <div class="absolute top-[15%] right-[-5%] w-72 h-72 md:w-96 md:h-96 bg-sun-amber/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" style="animation-delay: 2s;"></div>
+        <div class="absolute bottom-[-10%] left-[20%] w-80 h-80 md:w-[30rem] md:h-[30rem] bg-rose-300/20 rounded-full mix-blend-multiply filter blur-3xl opacity-60 animate-blob" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- 1. 頂部導覽列 (Navigation Bar) -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- 左側 Logo / 姓名 -->
+                <a href="#hero" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-kghs-red to-rose-500 text-white flex items-center justify-center font-black text-lg shadow-md group-hover:scale-105 transition-transform">
+                        恩
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-slate-900 leading-tight group-hover:text-kghs-red transition-colors">連恩 Lien En</span>
+                        <span class="text-[11px] font-medium text-kghs-red/80 tracking-wide">KGHS 110 • 16</span>
+                    </div>
+                </a>
+
+                <!-- 電腦版導覽連結 -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <a href="#about" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-kghs-red hover:bg-kghs-light/60 transition-all">個人簡介</a>
+                    <a href="#interests" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-kghs-red hover:bg-kghs-light/60 transition-all">興趣愛好</a>
+                    <a href="#campus" class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-kghs-red hover:bg-kghs-light/60 transition-all">校園生活</a>
+                    <a href="#contact" class="ml-2 px-5 py-2 rounded-full text-sm font-bold text-white bg-gradient-to-r from-kghs-red to-rose-500 hover:shadow-lg hover:shadow-kghs-red/30 hover:-translate-y-0.5 transition-all">聯絡方式</a>
+                </nav>
+
+                <!-- 手機版漢堡選單按鈕 -->
+                <button id="mobile-menu-btn" aria-label="開啟選單" class="md:hidden p-2 rounded-xl text-slate-700 hover:bg-kghs-light/80 transition-colors">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版展開選單 -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-rose-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#about" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-kghs-light hover:text-kghs-red transition-colors">個人簡介</a>
+            <a href="#interests" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-kghs-light hover:text-kghs-red transition-colors">興趣愛好</a>
+            <a href="#campus" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-kghs-light hover:text-kghs-red transition-colors">校園生活</a>
+            <a href="#contact" class="mobile-link block px-4 py-3 rounded-xl text-base font-bold text-kghs-red bg-kghs-light/60 hover:bg-kghs-light transition-colors">聯絡方式</a>
+        </div>
+    </header>
+
+    <main class="pt-20 md:pt-24">
+        <!-- 2. 主視覺 Hero 區塊 -->
+        <section id="hero" class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 lg:py-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <!-- 左側文字介紹 -->
+                <div class="lg:col-span-7 text-center lg:text-left order-2 lg:order-1">
+                    <!-- 學校班級座號標籤 -->
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border-rose-200/80 text-kghs-red font-bold text-xs sm:text-sm mb-6 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-kghs-red animate-pulse"></span>
+                        <span>高雄女中｜一年10班 16號</span>
+                        <span class="text-sun-amber ml-1">☀️</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 mb-4 leading-tight">
+                        嗨！我是 <span class="text-transparent bg-clip-text bg-gradient-to-r from-kghs-red via-rose-500 to-sun-amber">連恩</span>
+                    </h1>
+                    
+                    <p class="text-lg sm:text-xl text-slate-600 font-medium leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+                        在愛河畔的紅樓校園裡，帶著高雄陽光的熱情與好奇心，記錄高中生活的每一道光影與青春故事。
+                    </p>
+
+                    <!-- 行動呼籲按鈕 -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#about" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-kghs-red to-rose-500 text-white font-bold shadow-lg shadow-kghs-red/25 hover:shadow-xl hover:-translate-y-1 transition-all flex items-center gap-2">
+                            <span>認識我更多</span>
+                            <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#interests" class="px-7 py-3.5 rounded-2xl glass text-slate-700 font-bold hover:text-kghs-red hover:bg-white transition-all flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-sun-amber"></i>
+                            <span>我的興趣日常</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 右側精緻 SVG 風格化頭像插畫 -->
+                <div class="lg:col-span-5 flex justify-center order-1 lg:order-2">
+                    <div class="relative w-64 h-64 sm:w-80 sm:h-80 animate-float">
+                        <!-- 背景光圈 -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-kghs-red/20 via-rose-200/40 to-sun-amber/30 rounded-[2.5rem] rotate-6 transform"></div>
+                        <!-- 玻璃擬態外框 -->
+                        <div class="relative w-full h-full glass rounded-[2.5rem] p-4 flex items-center justify-center overflow-hidden border-2 border-white shadow-xl">
+                            <!-- 風格化 SVG 女學生頭像 (雄女經典紅白制服配色概念) -->
+                            <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                                <!-- 柔和陽光背景圓 -->
+                                <circle cx="120" cy="115" r="95" fill="#FFF3E0" />
+                                <circle cx="165" cy="58" r="22" fill="#FDE68A" opacity="0.8" />
+                                
+                                <!-- 後髮 -->
+                                <path d="M58 120 C50 65, 190 65, 182 120 C188 160, 175 190, 165 200 L75 200 C65 190, 52 160, 58 120 Z" fill="#3D2B2B"/>
+                                
+                                <!-- 身體與制服 (雄女白底襯衫感) -->
+                                <path d="M62 225 C62 185, 88 168, 120 168 C152 168, 178 185, 178 225 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+                                <!-- 紅色領結/領巾 -->
+                                <path d="M104 173 L120 186 L136 173 L129 194 L120 188 L111 194 Z" fill="#D62839"/>
+                                <circle cx="120" cy="182" r="5" fill="#9E1B28"/>
+                                <!-- 襯衫領子 -->
+                                <path d="M98 169 L120 184 L108 190 L88 175 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <path d="M142 169 L120 184 L132 190 L152 175 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <!-- 紅邊點綴 -->
+                                <line x1="94" y1="205" x2="108" y2="205" stroke="#D62839" stroke-width="3" stroke-linecap="round"/>
+                                <text x="101" y="216" font-size="8" font-weight="bold" fill="#D62839" text-anchor="middle">110</text>
+                                
+                                <!-- 脖子 -->
+                                <rect x="108" y="148" width="24" height="28" rx="10" fill="#FFE0C8"/>
+                                
+                                <!-- 臉龐 -->
+                                <path d="M74 110 C74 75, 166 75, 166 110 C166 146, 146 164, 120 164 C94 164, 74 146, 74 110 Z" fill="#FFE8D6"/>
+                                
+                                <!-- 腮紅 -->
+                                <ellipse cx="92" cy="132" rx="10" ry="6" fill="#FF8FA3" opacity="0.5"/>
+                                <ellipse cx="148" cy="132" rx="10" ry="6" fill="#FF8FA3" opacity="0.5"/>
+                                
+                                <!-- 眼睛 (微笑彎眼/明亮大眼) -->
+                                <ellipse cx="98" cy="116" rx="6" ry="7.5" fill="#2D1E1E"/>
+                                <circle cx="100" cy="113.5" r="2.3" fill="#FFFFFF"/>
+                                <ellipse cx="142" cy="116" rx="6" ry="7.5" fill="#2D1E1E"/>
+                                <circle cx="144" cy="113.5" r="2.3" fill="#FFFFFF"/>
+                                
+                                <!-- 眉毛 -->
+                                <path d="M90 102 Q98 98 106 102" stroke="#3D2B2B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                <path d="M134 102 Q142 98 150 102" stroke="#3D2B2B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                
+                                <!-- 陽光微笑嘴巴 -->
+                                <path d="M110 137 Q120 147 130 137" stroke="#D62839" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                
+                                <!-- 劉海與側髮 -->
+                                <path d="M70 112 C68 62, 172 62, 170 112 C164 90, 152 82, 138 86 C128 96, 114 96, 102 86 C86 84, 76 94, 70 112 Z" fill="#4A3535"/>
+                                
+                                <!-- 可愛紅色髮夾 -->
+                                <rect x="78" y="88" width="16" height="5" rx="2.5" transform="rotate(-18 78 88)" fill="#D62839"/>
+                                <rect x="80" y="95" width="12" height="4" rx="2" transform="rotate(-18 80 95)" fill="#F59E0B"/>
+                            </svg>
+                        </div>
+
+                        <!-- 漂浮小徽章 1 -->
+                        <div class="absolute -bottom-3 -left-3 glass px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-2 text-xs font-bold text-slate-700 border border-white">
+                            <span class="text-base">🏫</span>
+                            <span>雄女紅樓</span>
+                        </div>
+                        <!-- 漂浮小徽章 2 -->
+                        <div class="absolute -top-2 -right-3 glass px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-2 text-xs font-bold text-kghs-red border border-white">
+                            <span class="text-base">✨</span>
+                            <span>NO. 16</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 關於我 (About Me) 區塊 - 含可互動編輯功能 -->
+        <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold tracking-widest uppercase text-kghs-red bg-kghs-light px-3 py-1 rounded-full">ABOUT ME</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">關於連恩</h2>
+                <p class="text-slate-500 mt-2 text-sm sm:text-base">點選右側的「編輯自我介紹」按鈕，就可以隨時修改屬於自己的內容喔！</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 左側：基本資料卡片 -->
+                <div class="glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-kghs-light text-kghs-red flex items-center justify-center">
+                                <i data-lucide="id-card" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900">基本檔案</h3>
+                        </div>
+
+                        <ul class="space-y-4 text-sm sm:text-base">
+                            <li class="flex flex-col border-b border-rose-100 pb-3">
+                                <span class="text-xs font-semibold text-slate-400">學校 School</span>
+                                <span class="font-bold text-slate-800 mt-0.5">高雄市立高雄女子高級中學</span>
+                            </li>
+                            <li class="flex items-center justify-between border-b border-rose-100 pb-3">
+                                <div>
+                                    <span class="text-xs font-semibold text-slate-400 block">班級 Class</span>
+                                    <span class="font-bold text-slate-800">一年 10 班</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs font-semibold text-slate-400 block">座號 No.</span>
+                                    <span class="font-bold text-kghs-red text-lg">16 號</span>
+                                </div>
+                            </li>
+                            <li class="flex flex-col border-b border-rose-100 pb-3">
+                                <span class="text-xs font-semibold text-slate-400">MBTI / 個性標籤</span>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-kghs-light text-kghs-red text-xs font-bold">#ENFP 競選者</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-sun-light text-amber-700 text-xs font-bold">#樂觀開朗</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">#好奇寶寶</span>
+                                </div>
+                            </li>
+                            <li class="flex flex-col pt-1">
+                                <span class="text-xs font-semibold text-slate-400">座右銘 Motto</span>
+                                <span class="font-medium text-slate-700 italic mt-1">「保持熱愛，奔赴下一場山海。」</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 右側：可互動編輯的自我介紹卡片 -->
+                <div class="lg:col-span-2 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-sun-light text-sun-amber flex items-center justify-center">
+                                    <i data-lucide="message-square-heart" class="w-5 h-5"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-900">我的自我介紹</h3>
+                            </div>
+
+                            <!-- 互動編輯按鈕 -->
+                            <button id="edit-bio-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-white border border-rose-200 text-kghs-red hover:bg-kghs-red hover:text-white transition-all shadow-sm">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                <span id="edit-bio-text">編輯自我介紹</span>
+                            </button>
+                        </div>
+
+                        <!-- 可編輯文字區域 -->
+                        <div id="bio-content" class="text-slate-600 leading-loose text-base sm:text-lg space-y-4 transition-all">
+                            <p>大家好，我是就讀高雄女中一年10班的連恩！剛踏入高中生活的我，對這個充滿歷史感與活力的紅樓校園感到非常期待。</p>
+                            <p>平時喜歡聽音樂、到處走走拍下好看的天空與夕陽，也喜歡和班上同學一起在午餐時間聊天大笑。希望在高一這一年，能順利平衡課業與社團，探索更多自己有興趣的領域，創造難忘的青春回憶！</p>
+                        </div>
+                        <p id="edit-hint" class="hidden text-xs font-medium text-kghs-red mt-3 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                            目前為編輯模式：直接點擊上方文字即可修改，完成後請按「儲存內容」。（修改會暫存於您的瀏覽器中）
+                        </p>
+                    </div>
+
+                    <!-- 底部關鍵字標籤 -->
+                    <div class="mt-8 pt-5 border-t border-rose-100 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
+                        <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-kghs-red"></i> 台灣・高雄</span>
+                        <span class="flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5 text-sun-amber"></i> 喜歡晴天與海風</span>
+                        <span class="flex items-center gap-1"><i data-lucide="coffee" class="w-3.5 h-3.5 text-rose-400"></i> 飲料必點微糖少冰</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 興趣與專長區塊 (Interests & Skills) -->
+        <section id="interests" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold tracking-widest uppercase text-kghs-red bg-kghs-light px-3 py-1 rounded-full">INTERESTS</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">興趣與愛好</h2>
+                <p class="text-slate-500 mt-2 text-sm sm:text-base">課餘時間讓我充電的各種小宇宙</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 卡片 1: 音樂 -->
+                <div class="glass rounded-3xl p-6 hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-100 text-kghs-red flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="music" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">聽音樂 & 歌單</h3>
+                    <p class="text-sm text-slate-500 mb-4 leading-relaxed">通勤與讀書時的最佳夥伴，最喜歡華語流行與輕快獨立樂團。</p>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold text-slate-600">
+                            <span>喜愛指數</span>
+                            <span class="text-kghs-red">95%</span>
+                        </div>
+                        <div class="w-full bg-rose-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-kghs-red to-rose-400 h-full rounded-full" style="width: 95%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 2: 閱讀 -->
+                <div class="glass rounded-3xl p-6 hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-sun-amber flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">閱讀與書寫</h3>
+                    <p class="text-sm text-slate-500 mb-4 leading-relaxed">喜歡小說、散文與心靈成長書籍，偶爾也會在筆記本寫下靈感。</p>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold text-slate-600">
+                            <span>喜愛指數</span>
+                            <span class="text-sun-amber">80%</span>
+                        </div>
+                        <div class="w-full bg-amber-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-amber-400 to-sun-amber h-full rounded-full" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 3: 攝影 -->
+                <div class="glass rounded-3xl p-6 hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="camera" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">隨手攝影</h3>
+                    <p class="text-sm text-slate-500 mb-4 leading-relaxed">用手機捕捉愛河畔的晚霞、校園裡的紅磚光影與朋友的笑容。</p>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold text-slate-600">
+                            <span>喜愛指數</span>
+                            <span class="text-sky-600">85%</span>
+                        </div>
+                        <div class="w-full bg-sky-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-sky-400 to-sky-500 h-full rounded-full" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 4: 社團與運動 -->
+                <div class="glass rounded-3xl p-6 hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="flame" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">社團與運動</h3>
+                    <p class="text-sm text-slate-500 mb-4 leading-relaxed">享受放學後的社團時光與揮灑汗水的快感，培養團隊默契。</p>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold text-slate-600">
+                            <span>喜愛指數</span>
+                            <span class="text-emerald-600">90%</span>
+                        </div>
+                        <div class="w-full bg-emerald-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-emerald-400 to-emerald-500 h-full rounded-full" style="width: 90%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 校園日常 / 學習目標時間軸區塊 -->
+        <section id="campus" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="text-center mb-12">
+                <span class="text-xs font-bold tracking-widest uppercase text-kghs-red bg-kghs-light px-3 py-1 rounded-full">CAMPUS LIFE</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">高一校園日常 & 小目標</h2>
+                <p class="text-slate-500 mt-2 text-sm sm:text-base">一步一腳印，把高中生活過得閃閃發亮</p>
+            </div>
+
+            <div class="relative border-l-2 border-kghs-red/30 ml-4 md:ml-8 space-y-8 pb-4">
+                <!-- 時間軸項目 1 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-kghs-red ring-4 ring-rose-100"></div>
+                    <div class="glass rounded-2xl p-5 sm:p-6">
+                        <span class="inline-block px-3 py-1 rounded-full bg-kghs-light text-kghs-red text-xs font-bold mb-2">Step 01 • 開學季</span>
+                        <h3 class="text-lg font-bold text-slate-900">認識一年10班的新夥伴</h3>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">適應全新的高中課程節奏，和班上同學一起布置教室、參加新生訓練，建立超棒的班級向心力。</p>
+                    </div>
+                </div>
+
+                <!-- 時間軸項目 2 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-sun-amber ring-4 ring-amber-100"></div>
+                    <div class="glass rounded-2xl p-5 sm:p-6">
+                        <span class="inline-block px-3 py-1 rounded-full bg-sun-light text-amber-700 text-xs font-bold mb-2">Step 02 • 社團與活動</span>
+                        <h3 class="text-lg font-bold text-slate-900">找到熱愛的社團並參與成果發表</h3>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">體驗雄女最精彩的社團文化，在課業之外發展興趣、學習時間管理，也認識更多志同道合的學姊與同學。</p>
+                    </div>
+                </div>
+
+                <!-- 時間軸項目 3 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-rose-400 ring-4 ring-rose-100"></div>
+                    <div class="glass rounded-2xl p-5 sm:p-6">
+                        <span class="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold mb-2">Step 03 • 自我挑戰</span>
+                        <h3 class="text-lg font-bold text-slate-900">穩定學業與探索未來方向</h3>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">養成規律的複習習慣，多方接觸不同學科領域與營隊活動，為自己高二、高三的目標打下紮實基礎。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 6. 頁尾社群連結按鈕與版權資訊 -->
+    <footer id="contact" class="mt-12 border-t border-rose-200/60 bg-white/60 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
+            <h2 class="text-2xl font-black text-slate-900 mb-2">歡迎來找我聊天！</h2>
+            <p class="text-sm text-slate-500 mb-8">以下是我的社群連結佔位按鈕（點擊可複製示範聯絡資訊）</p>
+
+            <!-- 社群連結按鈕 -->
+            <div class="flex flex-wrap items-center justify-center gap-4 mb-10">
+                <button onclick="showToast('已複製 Instagram 帳號：@lien_en_11016（示範）')" class="flex items-center gap-2 px-6 py-3 rounded-2xl glass hover:bg-gradient-to-r hover:from-pink-500 hover:to-rose-500 hover:text-white transition-all font-bold text-sm text-slate-700 shadow-sm">
+                    <i data-lucide="instagram" class="w-4 h-4"></i>
+                    <span>Instagram</span>
+                </button>
+                <button onclick="showToast('已複製 Line ID：lien_en_kghs（示範）')" class="flex items-center gap-2 px-6 py-3 rounded-2xl glass hover:bg-emerald-500 hover:text-white transition-all font-bold text-sm text-slate-700 shadow-sm">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>LINE</span>
+                </button>
+                <button onclick="showToast('已複製 Email：lienen16@kghs.example.edu.tw（示範）')" class="flex items-center gap-2 px-6 py-3 rounded-2xl glass hover:bg-kghs-red hover:text-white transition-all font-bold text-sm text-slate-700 shadow-sm">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                    <span>Email</span>
+                </button>
+            </div>
+
+            <!-- 版權資訊 -->
+            <div class="text-xs text-slate-400 font-medium space-y-1">
+                <p>© 2026 連恩 Lien En • 高雄市立高雄女子高級中學 一年10班 16號</p>
+                <p>Designed with ❤️ & Kaohsiung Sunshine</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 自訂訊息提示框 (Toast Notification，取代 alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/90 text-white text-sm font-medium shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        提示訊息
+    </div>
+
+    <!-- 互動腳本 -->
+    <script>
+        // 初始化 Lucide 圖示
+        lucide.createIcons();
+
+        // 1. 手機版選單切換
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 2. 「點擊編輯自我介紹」互動功能
+        const editBioBtn = document.getElementById('edit-bio-btn');
+        const editBioText = document.getElementById('edit-bio-text');
+        const bioContent = document.getElementById('bio-content');
+        const editHint = document.getElementById('edit-hint');
+        let isEditing = false;
+
+        // 載入先前儲存在 localStorage 的自我介紹
+        const savedBio = localStorage.getItem('kghs_lienen_bio');
+        if (savedBio) {
+            bioContent.innerHTML = savedBio;
+        }
+
+        editBioBtn.addEventListener('click', () => {
+            isEditing = !isEditing;
+
+            if (isEditing) {
+                // 進入編輯模式
+                bioContent.contentEditable = "true";
+                bioContent.classList.add('editable-active');
+                bioContent.focus();
+                editHint.classList.remove('hidden');
+                editBioText.textContent = '儲存內容';
+                editBioBtn.classList.add('bg-kghs-red', 'text-white');
+                editBioBtn.classList.remove('bg-white', 'text-kghs-red');
+            } else {
+                // 儲存並退出編輯模式
+                bioContent.contentEditable = "false";
+                bioContent.classList.remove('editable-active');
+                editHint.classList.add('hidden');
+                editBioText.textContent = '編輯自我介紹';
+                editBioBtn.classList.remove('bg-kghs-red', 'text-white');
+                editBioBtn.classList.add('bg-white', 'text-kghs-red');
+
+                // 儲存到瀏覽器
+                try {
+                    localStorage.setItem('kghs_lienen_bio', bioContent.innerHTML);
+                    showToast('✅ 自我介紹已成功儲存！');
+                } catch (e) {
+                    showToast('已更新內容！');
+                }
+            }
+        });
+
+        // 3. 提示訊息框 (Toast) 函式
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
