@@ -1,0 +1,169 @@
+<!-- ... existing code ... -->
+    .hud-pill.score {
+      color: var(--primary-dark);
+    }
+
+    .hud-target-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 110px;
+    }
+
+    .target-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #EEDAC0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .target-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #F48C06, #FFB703);
+      border-radius: 99px;
+      transition: width 0.25s ease, background 0.3s ease;
+    }
+
+    .target-bar-fill.achieved {
+      background: linear-gradient(90deg, #2B9348, #55A630);
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 15px;
+      margin: 8px 0 4px;
+    }
+
+    .result-badge.pass {
+      background: #D8F3DC;
+      color: #1B4332;
+      border: 2px solid #2B9348;
+    }
+
+    .result-badge.fail {
+      background: #FFE5D9;
+      color: #9D0208;
+      border: 2px solid #E63946;
+    }
+<!-- ... existing code ... -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-pill" id="hudDiff">簡易</div>
+        <div class="hud-pill score">💰 <span id="hudScore">0</span> / <span id="hudTarget">600</span></div>
+        <div class="hud-target-wrap" title="每日營業額達標進度">
+          <div style="font-size:11px; font-weight:800; color:#7A5342;">
+            目標進度 <span id="hudTargetPct">0%</span>
+          </div>
+          <div class="target-bar-bg">
+            <div class="target-bar-fill" id="hudTargetBar"></div>
+          </div>
+        </div>
+        <div class="hud-pill">⏳ <span id="hudTime">90</span>s</div>
+        <div class="hud-pill">🔥 x<span id="hudCombo">0</span></div>
+      </div>
+<!-- ... existing code ... -->
+    const DIFFICULTIES = {
+      easy: {
+        id: "easy",
+        name: "簡易",
+        badge: "簡易",
+        duration: 90,
+        targetScore: 600,
+        maxCustomers: 3,
+        spawnInterval: [3.2, 4.4],
+        patience: 26,
+        cookTimeMul: 1.0,
+        burnGrace: 10,
+        allowMultiOrder: false
+      },
+      normal: {
+        id: "normal",
+        name: "普通",
+        badge: "普通",
+        duration: 80,
+        targetScore: 1100,
+        maxCustomers: 4,
+        spawnInterval: [2.4, 3.6],
+        patience: 21,
+        cookTimeMul: 0.92,
+        burnGrace: 7.5,
+        allowMultiOrder: true
+      },
+      hard: {
+        id: "hard",
+        name: "困難",
+        badge: "困難",
+        duration: 75,
+        targetScore: 1800,
+        maxCustomers: 5,
+        spawnInterval: [1.8, 2.8],
+        patience: 16.5,
+        cookTimeMul: 0.85,
+        burnGrace: 5.5,
+        allowMultiOrder: true
+      }
+    };
+<!-- ... existing code ... -->
+    function updateHUD() {
+      const diff = getDiff();
+      const target = diff.targetScore || 600;
+      const pct = Math.min(100, Math.round((state.score / target) * 100));
+
+      document.getElementById("hudScore").textContent = state.score;
+      const targetEl = document.getElementById("hudTarget");
+      if (targetEl) targetEl.textContent = target;
+      const pctEl = document.getElementById("hudTargetPct");
+      if (pctEl) pctEl.textContent = pct + "%";
+      const barEl = document.getElementById("hudTargetBar");
+      if (barEl) {
+        barEl.style.width = pct + "%";
+        barEl.classList.toggle("achieved", state.score >= target);
+      }
+
+      document.getElementById("hudTime").textContent = Math.max(0, Math.ceil(state.timeLeft));
+      document.getElementById("hudCombo").textContent = state.combo;
+    }
+<!-- ... existing code ... -->
+    function endGame() {
+      state.running = false;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+
+      const diff = getDiff();
+      const target = diff.targetScore || 600;
+      const passed = state.score >= target;
+      const bestKey = `breakfast_best_${state.selectedDiffId}`;
+      const prevBest = Number(localStorage.getItem(bestKey) || 0);
+      const isNewBest = state.score > prevBest;
+      if (isNewBest) localStorage.setItem(bestKey, String(state.score));
+
+      const statusBadge = passed
+        ? `<div class="result-badge pass">🎉 恭喜！今日營業額已達標（$${target}）</div>`
+        : `<div class="result-badge fail">💪 加油！距離今日目標還差 $${target - state.score}</div>`;
+
+      const modal = document.getElementById("resultModal");
+      const box = document.getElementById("resultBox");
+      if (box) {
+        box.innerHTML = `
+          <h2>打烊結算</h2>
+          ${statusBadge}
+          <p style="font-size:18px; font-weight:900; color:var(--primary-dark); margin:8px 0;">
+            今日營業額：$${state.score} ${isNewBest ? "🏆 新紀錄!" : ""}
+          </p>
+          <p style="font-size:14px; color:#6D4C41; margin:4px 0;">
+            目標額度：$${target}｜服務顧客：${state.servedCount} 位｜最高連擊：x${state.maxCombo}
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+            <button class="btn-primary" onclick="startGame()">再來一局</button>
+            <button class="btn-secondary" onclick="backToMenu()">更換店員/難度</button>
+          </div>
+        `;
+      }
+      if (modal) modal.classList.add("show");
+      Sound.serve();
+    }
+<!-- ... existing code ... -->
