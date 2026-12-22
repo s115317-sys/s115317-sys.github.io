@@ -223,6 +223,9 @@
             <span id="targetTypeBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">
               星座
             </span>
+            <span id="targetSeasonBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">
+              冬季
+            </span>
             <span id="timedToggleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] cursor-pointer bg-slate-700/60 hover:bg-slate-600/70 text-slate-200 border border-slate-500/40 transition" title="切換自由 / 60秒限時挑戰">
               <span id="timedToggleText">♾ 自由節奏</span>
             </span>
@@ -230,6 +233,14 @@
               <span class="text-[10px] text-slate-300 mr-0.5">本題機會</span>
               <span id="livesStars" class="tracking-widest">⭐⭐⭐</span>
             </span>
+          </div>
+          <!-- 四季主題選擇列 -->
+          <div id="seasonBar" class="flex items-center gap-1.5 mb-2 flex-wrap">
+            <button data-season="all" class="season-btn glass-btn active rounded-full px-2.5 py-0.5 text-[11px] font-medium">🌌 全部</button>
+            <button data-season="春季" class="season-btn glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">🌸 春季</button>
+            <button data-season="夏季" class="season-btn glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-medium text-amber-200">☀️ 夏季</button>
+            <button data-season="秋季" class="season-btn glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-medium text-orange-200">🍁 秋季</button>
+            <button data-season="冬季" class="season-btn glass-btn rounded-full px-2.5 py-0.5 text-[11px] font-medium text-sky-200">❄️ 冬季</button>
           </div>
           <h2 class="text-base sm:text-lg font-bold text-white flex items-baseline gap-2 flex-wrap">
             <span class="text-slate-300 font-normal text-sm">請尋找：</span>
@@ -874,6 +885,165 @@
           halo: '#4c0519',
           size: 32
         }
+      },
+
+      // === 新增：春夏秋冬四季代表星座與深空星系 ===
+      {
+        id: 'bootes',
+        name: '牧夫座',
+        enName: 'Boötes',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -160, y: -230 },
+        radius: 115,
+        distance: '大角星約 37 光年',
+        season: '春季',
+        notable: '大角星 (Arcturus)',
+        hint: '春季夜空像一個大風箏或甜筒，底部有一顆閃耀橙色光芒的極亮恆星。',
+        desc: '【由來與故事】希臘神話中，牧夫座是看守大熊與小熊的獵人（或農夫）。底部的大角星是北半球最亮的恆星之一，與室女座的角宿一、獅子座的五帝座一組成「春季大三角」。',
+        stars: [
+          { x: -160, y: -155, mag: -0.05, color: '#fdba74' }, // 0 大角星
+          { x: -205, y: -225, mag: 2.7, color: '#e0f2fe' },
+          { x: -170, y: -295, mag: 3.0, color: '#f8fafc' },
+          { x: -115, y: -275, mag: 2.4, color: '#fde047' },
+          { x: -110, y: -205, mag: 3.6, color: '#e0f2fe' },
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,4],[4,0],[1,4]]
+      },
+      {
+        id: 'virgo',
+        name: '室女座',
+        enName: 'Virgo',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 820, y: 180 },
+        radius: 125,
+        distance: '角宿一約 250 光年',
+        season: '春季',
+        notable: '角宿一 (Spica)',
+        hint: '位於獅子座的東南方，最亮的藍白色恆星與大角星、五帝座一構成春季大三角。',
+        desc: '【由來與故事】室女座是全天第二大星座，象徵農業女神狄蜜特或正義女神阿斯特賴亞。明亮的「角宿一」代表她手中的麥穗，這片天區也是著名的室女座星系團所在。',
+        stars: [
+          { x: 865, y: 245, mag: 1.0, color: '#bae6fd' }, // 角宿一
+          { x: 820, y: 170, mag: 2.7, color: '#e0f2fe' },
+          { x: 755, y: 155, mag: 3.6, color: '#f8fafc' },
+          { x: 795, y: 105, mag: 2.8, color: '#fef08a' },
+          { x: 880, y: 125, mag: 3.4, color: '#f8fafc' },
+        ],
+        lines: [[0,1],[1,2],[1,3],[1,4]]
+      },
+      {
+        id: 'm104',
+        name: '草帽星系 (M104)',
+        enName: 'Sombrero Galaxy',
+        category: 'galaxy',
+        typeLabel: '螺旋星系',
+        center: { x: 780, y: 265 },
+        radius: 48,
+        distance: '約 2,935 萬光年',
+        season: '春季',
+        notable: '極具辨識度的暗色塵埃盤',
+        hint: '位於室女座角宿一的下方附近，側面看過去像一頂發著金光的寬邊墨西哥草帽。',
+        desc: '【由來與故事】1781 年由皮埃爾·梅尚發現，因為明亮巨大的球狀核心搭配俐落的暗色塵埃環，側面輪廓酷似墨西哥草帽而得名。它的中心藏著一顆質量高達十億倍太陽的超大質量黑洞。',
+        visual: {
+          type: 'spiral',
+          core: '#fffbeb',
+          inner: '#fde047',
+          mid: '#fb923c',
+          outer: '#818cf8',
+          halo: '#1e1b4b',
+          angle: 0.08,
+          size: 32
+        }
+      },
+      {
+        id: 'm8',
+        name: '礁湖星雲 (M8)',
+        enName: 'Lagoon Nebula',
+        category: 'nebula',
+        typeLabel: '發射星雲',
+        center: { x: -340, y: 185 },
+        radius: 46,
+        distance: '約 4,100 光年',
+        season: '夏季',
+        notable: '夏季銀河中的玫瑰色雲氣',
+        hint: '位於銀河中心上方不遠處，靠近天蠍座與天鷹座之間，散發迷人的玫紅與青綠光澤。',
+        desc: '【由來與故事】礁湖星雲是人馬座方向最壯麗的巨大星際雲之一，名稱源自中央一條如礁湖般切開星雲的暗色塵埃帶。它是無數年輕恆星誕生的活躍搖籃。',
+        visual: {
+          type: 'nebula',
+          core: '#fef08a',
+          inner: '#fb7185',
+          mid: '#c084fc',
+          outer: '#38bdf8',
+          halo: '#1e3a8a',
+          size: 30
+        }
+      },
+      {
+        id: 'aquarius',
+        name: '寶瓶座',
+        enName: 'Aquarius',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 760, y: -230 },
+        radius: 120,
+        distance: '約 100 - 520 光年',
+        season: '秋季',
+        notable: '虛宿一、危宿一',
+        hint: '位於飛馬座的東南方，是一個星等較柔、呈波浪水流狀的秋季黃道星座。',
+        desc: '【由來與故事】希臘神話中，寶瓶座是特洛伊王子伽倪墨得斯，被宙斯帶上奧林帕斯山擔任眾神的斟酒侍者，傾倒出永恆的智慧與甘露之水。',
+        stars: [
+          { x: 710, y: -265, mag: 2.9, color: '#fef08a' },
+          { x: 765, y: -250, mag: 3.0, color: '#e0f2fe' },
+          { x: 805, y: -215, mag: 3.8, color: '#bae6fd' },
+          { x: 750, y: -185, mag: 3.3, color: '#e0f2fe' },
+          { x: 825, y: -165, mag: 3.9, color: '#f8fafc' },
+        ],
+        lines: [[0,1],[1,2],[2,3],[3,4]]
+      },
+      {
+        id: 'taurus',
+        name: '金牛座',
+        enName: 'Taurus',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: -30, y: 80 },
+        radius: 115,
+        distance: '畢宿五約 65 光年',
+        season: '冬季',
+        notable: '畢宿五、蟹狀星雲',
+        hint: '位於獵戶座的右上方，擁有一個明顯的「V」字形牛頭與一顆閃亮的橘紅色牛眼。',
+        desc: '【由來與故事】金牛座是最古老的星座之一，神話中宙斯曾化身為雪白的公牛將歐羅巴帶過大海。牛眼「畢宿五」是一顆橘紅色的紅巨星，與獵戶座腰帶遙相呼應。',
+        stars: [
+          { x: -10, y: 95, mag: 0.85, color: '#fb923c' }, // 畢宿五
+          { x: -45, y: 65, mag: 3.5, color: '#e0f2fe' },
+          { x: -85, y: 55, mag: 3.7, color: '#f8fafc' },
+          { x: -55, y: 115, mag: 3.4, color: '#fef08a' },
+          { x: 25, y: 35, mag: 1.65, color: '#bae6fd' }, // 五車五
+        ],
+        lines: [[2,1],[1,0],[0,3],[0,4]]
+      },
+      {
+        id: 'canis_major',
+        name: '大犬座 (天狼星)',
+        enName: 'Canis Major',
+        category: 'constellation',
+        typeLabel: '星座',
+        center: { x: 40, y: 310 },
+        radius: 105,
+        distance: '天狼星約 8.6 光年',
+        season: '冬季',
+        notable: '天狼星 (Sirius)',
+        hint: '沿著獵戶座腰帶三星往左下方延伸，就能找到全天最明亮的藍白色恆星！',
+        desc: '【由來與故事】大犬座是獵戶身邊最忠實的獵犬，其主星「天狼星」是全夜空最亮的恆星（視星等 -1.46），距離太陽僅約 8.6 光年。古埃及人甚至以天狼星的升起作為尼羅河氾濫與新年的開端。',
+        stars: [
+          { x: 55, y: 245, mag: -1.46, color: '#e0f2fe' }, // 天狼星
+          { x: 15, y: 290, mag: 1.98, color: '#bae6fd' },
+          { x: 50, y: 330, mag: 1.84, color: '#e0f2fe' },
+          { x: 95, y: 345, mag: 2.45, color: '#bae6fd' },
+          { x: 25, y: 385, mag: 1.5, color: '#7dd3fc' },
+        ],
+        lines: [[0,1],[0,2],[2,3],[2,4],[1,4]]
       }
     ];
 
@@ -937,6 +1107,7 @@
     // 遊戲狀態
     const state = {
       mode: 'challenge', // 'challenge' | 'explore'
+      seasonFilter: 'all', // 'all' | '春季' | '夏季' | '秋季' | '冬季'
       showLines: true,
       showGrid: true,
       showLabels: false,
@@ -975,6 +1146,7 @@
     const missionPanel = document.getElementById('missionPanel');
     const exploreBanner = document.getElementById('exploreBanner');
     const targetTypeBadge = document.getElementById('targetTypeBadge');
+    const targetSeasonBadge = document.getElementById('targetSeasonBadge');
     const targetName = document.getElementById('targetName');
     const targetEnName = document.getElementById('targetEnName');
     const targetHint = document.getElementById('targetHint');
@@ -982,6 +1154,7 @@
     const livesStars = document.getElementById('livesStars');
     const timedToggleBadge = document.getElementById('timedToggleBadge');
     const timedToggleText = document.getElementById('timedToggleText');
+    const seasonButtons = document.querySelectorAll('.season-btn');
     const btnGuide = document.getElementById('btnGuide');
     const btnSkip = document.getElementById('btnSkip');
     const feedbackBadge = document.getElementById('feedbackBadge');
@@ -1118,8 +1291,13 @@
     // ------------------------------------------------------------
     // 7. 遊戲流程控制
     // ------------------------------------------------------------
+    function getFilteredPool() {
+      if (state.seasonFilter === 'all') return [...CELESTIAL_OBJECTS];
+      return CELESTIAL_OBJECTS.filter((obj) => obj.season.includes(state.seasonFilter));
+    }
+
     function refillPool() {
-      state.questionPool = [...CELESTIAL_OBJECTS].sort(() => Math.random() - 0.5);
+      state.questionPool = getFilteredPool().sort(() => Math.random() - 0.5);
     }
 
     function nextQuestion() {
@@ -1138,6 +1316,9 @@
       state.currentTarget = next;
 
       targetTypeBadge.textContent = next.typeLabel;
+      if (targetSeasonBadge) {
+        targetSeasonBadge.textContent = next.season;
+      }
       targetName.textContent = next.name;
       targetEnName.textContent = `(${next.enName})`;
       targetHint.textContent = `💡 提示：${next.hint}`;
@@ -1418,6 +1599,19 @@
     timedToggleBadge.addEventListener('click', () => {
       audio.playClick();
       startChallenge(!state.isTimed);
+    });
+
+    seasonButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.playClick();
+        const season = btn.dataset.season;
+        state.seasonFilter = season;
+        seasonButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        refillPool();
+        nextQuestion();
+        const label = season === 'all' ? '全部四季星空' : `${season}星空主題`;
+        showToast(`已切換至：${label}`, 'text-sky-200');
+      });
     });
 
     btnGuide.addEventListener('click', () => {
