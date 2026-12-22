@@ -1,169 +1,1710 @@
-<!-- ... existing code ... -->
-    .hud-pill.score {
-      color: var(--primary-dark);
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>早點小舖：鍋貼水餃豆漿大作戰</title>
+  <style>
+    :root {
+      --bg-cream: #FFF7E8;
+      --bg-warm: #FFE9C6;
+      --card-bg: #FFFFFF;
+      --primary: #E85D04;
+      --primary-hover: #D04B00;
+      --accent: #F48C06;
+      --amber: #FAA307;
+      --brown: #4A2C2A;
+      --brown-light: #7A5448;
+      --green: #2B9348;
+      --yellow: #F9C74F;
+      --red: #E63946;
+      --shadow: 0 6px 16px rgba(74, 44, 42, 0.12);
+      --radius: 18px;
     }
 
-    .hud-target-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 110px;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    .target-bar-bg {
+    html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
-      height: 8px;
-      background: #EEDAC0;
-      border-radius: 99px;
+      height: 100%;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #FFFBF2 0%, #FFE8C2 100%);
+      color: var(--brown);
       overflow: hidden;
     }
 
-    .target-bar-fill {
+    /* 通用螢幕容器 */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================== 0. 五秒開場動畫畫面 ==================== */
+    #introScreen {
+      background: linear-gradient(180deg, #FFAE66 0%, #FFE0A3 48%, #FFF4D9 100%);
+      z-index: 500;
+      padding: 0;
+      overflow: hidden;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    #introScreen.fade-out {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .intro-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 清晨暖陽升起 */
+    .intro-sun {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFF8C9 0%, #FFD166 55%, rgba(255, 183, 3, 0) 75%);
+      bottom: 24%;
+      left: 50%;
+      transform: translate(-50%, 140px) scale(0.7);
+      opacity: 0;
+      animation: sunRise 2.4s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+    }
+    @keyframes sunRise {
+      0% { transform: translate(-50%, 150px) scale(0.7); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translate(-50%, -95px) scale(1.1); opacity: 1; }
+    }
+
+    /* 早餐店屋簷與招牌 */
+    .intro-shop {
+      position: relative;
+      width: min(92vw, 560px);
+      height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+      margin-top: 24px;
+    }
+
+    .intro-awning {
+      width: 100%;
+      height: 36px;
+      border-radius: 16px 16px 6px 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        #E85D04 0px,
+        #E85D04 38px,
+        #FFF7E8 38px,
+        #FFF7E8 76px
+      );
+      border: 4px solid #4A2C2A;
+      box-shadow: 0 6px 0 rgba(74, 44, 42, 0.25);
+      z-index: 4;
+    }
+
+    .intro-sign {
+      position: absolute;
+      top: -62px;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFE8BA 100%);
+      border: 4px solid #E85D04;
+      border-radius: 20px;
+      padding: 8px 28px;
+      box-shadow: 0 8px 20px rgba(74, 44, 42, 0.22);
+      transform: translateY(-40px) scale(0.7);
+      opacity: 0;
+      animation: signDrop 0.8s cubic-bezier(0.2, 1.35, 0.35, 1) 0.55s forwards;
+      z-index: 5;
+      text-align: center;
+    }
+    .intro-sign-title {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 900;
+      color: #4A2C2A;
+      letter-spacing: 3px;
+      line-height: 1.1;
+    }
+    .intro-sign-sub {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #E85D04;
+      letter-spacing: 1px;
+    }
+    @keyframes signDrop {
+      0% { transform: translateY(-50px) scale(0.65); opacity: 0; }
+      70% { transform: translateY(6px) scale(1.06); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* 店面框與鐵捲門 */
+    .intro-window {
+      position: relative;
+      width: 92%;
+      flex: 1;
+      background: #FFF6E3;
+      border: 4px solid #4A2C2A;
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      box-shadow: inset 0 12px 24px rgba(244, 140, 6, 0.14);
+    }
+
+    .intro-shutter {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        #C9CFD6 0px,
+        #C9CFD6 14px,
+        #A8B2BD 14px,
+        #A8B2BD 18px
+      );
+      border-bottom: 10px solid #6C757D;
+      z-index: 3;
+      transform: translateY(0%);
+      animation: shutterOpen 1.65s cubic-bezier(0.35, 0.05, 0.25, 1) 0.45s forwards;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 12px;
+      color: #495057;
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+    }
+    @keyframes shutterOpen {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-102%); }
+    }
+
+    /* 4 位 Q 版店員小人依序探頭微笑 */
+    .intro-crew {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 0 10px 6px;
+      z-index: 1;
+    }
+    .intro-char {
+      width: clamp(58px, 16vw, 84px);
+      height: clamp(58px, 16vw, 84px);
+      transform: translateY(90px);
+      opacity: 0;
+      animation: peekUp 0.65s cubic-bezier(0.2, 1.3, 0.35, 1) forwards;
+    }
+    .intro-char:nth-child(1) { animation-delay: 1.95s; }
+    .intro-char:nth-child(2) { animation-delay: 2.2s; }
+    .intro-char:nth-child(3) { animation-delay: 2.45s; }
+    .intro-char:nth-child(4) { animation-delay: 2.7s; }
+
+    @keyframes peekUp {
+      0% { transform: translateY(90px) scale(0.8); opacity: 0; }
+      70% { transform: translateY(-8px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .intro-counter {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(180deg, #D9A066 0%, #B87B3E 100%);
+      border-top: 4px solid #4A2C2A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* 煎台熱氣與彈跳食物 */
+    .intro-food {
+      position: relative;
+      font-size: clamp(1.8rem, 6vw, 2.4rem);
+      transform: scale(0) translateY(20px);
+      opacity: 0;
+      animation: foodPop 0.6s cubic-bezier(0.2, 1.4, 0.35, 1) forwards;
+    }
+    .intro-food:nth-child(1) { animation-delay: 2.3s; }
+    .intro-food:nth-child(2) { animation-delay: 2.55s; }
+    .intro-food:nth-child(3) { animation-delay: 2.8s; }
+
+    .intro-food-steam {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+      opacity: 0;
+      animation: steamRise 1.1s infinite ease-out;
+    }
+    @keyframes foodPop {
+      0% { transform: scale(0) translateY(24px); opacity: 0; }
+      70% { transform: scale(1.2) translateY(-10px); opacity: 1; }
+      100% { transform: scale(1) translateY(-4px); opacity: 1; }
+    }
+
+    /* 底部 5 秒進度條與跳過按鈕 */
+    .intro-footer {
+      position: relative;
+      z-index: 4;
+      width: min(86vw, 440px);
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .intro-caption {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #4A2C2A;
+      letter-spacing: 1px;
+    }
+    .intro-bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px solid #E85D04;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .intro-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #F48C06, #FFB703);
-      border-radius: 99px;
-      transition: width 0.25s ease, background 0.3s ease;
+      background: linear-gradient(90deg, #FAA307, #E85D04);
+      border-radius: 999px;
+      animation: introProgress 5s linear forwards;
+    }
+    @keyframes introProgress {
+      from { width: 0%; }
+      to { width: 100%; }
     }
 
-    .target-bar-fill.achieved {
-      background: linear-gradient(90deg, #2B9348, #55A630);
+    .intro-skip-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.85);
+      color: #4A2C2A;
+      border: 2px solid #E2C097;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74, 44, 42, 0.14);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .intro-skip-btn:hover {
+      background: #FFF3DC;
+      transform: translateY(-2px);
     }
 
-    .result-badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 99px;
+    /* ==================== 首頁 / 設定畫面 ==================== */
+    .menu-card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 22px 24px 26px;
+      box-shadow: 0 12px 32px rgba(74, 44, 42, 0.16);
+      border: 4px solid #FFD699;
+      text-align: center;
+      max-height: 96vh;
+      overflow-y: auto;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #E85D04, #F48C06);
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 10px rgba(232, 93, 4, 0.3);
+      margin-bottom: 8px;
+    }
+
+    h1.game-title {
+      margin: 4px 0 4px;
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      color: var(--brown);
       font-weight: 900;
-      font-size: 15px;
-      margin: 8px 0 4px;
+      letter-spacing: 1px;
     }
 
-    .result-badge.pass {
-      background: #D8F3DC;
-      color: #1B4332;
-      border: 2px solid #2B9348;
+    .game-subtitle {
+      margin: 0 0 16px;
+      color: var(--brown-light);
+      font-size: 0.95rem;
     }
 
-    .result-badge.fail {
-      background: #FFE5D9;
-      color: #9D0208;
-      border: 2px solid #E63946;
+    .section-label {
+      text-align: left;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--brown);
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-<!-- ... existing code ... -->
-    <div class="hud">
-      <div class="hud-left">
-        <div class="hud-pill" id="hudDiff">簡易</div>
-        <div class="hud-pill score">💰 <span id="hudScore">0</span> / <span id="hudTarget">600</span></div>
-        <div class="hud-target-wrap" title="每日營業額達標進度">
-          <div style="font-size:11px; font-weight:800; color:#7A5342;">
-            目標進度 <span id="hudTargetPct">0%</span>
-          </div>
-          <div class="target-bar-bg">
-            <div class="target-bar-fill" id="hudTargetBar"></div>
+
+    /* 角色選擇卡片 */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .char-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .char-card {
+      background: #FFF9EE;
+      border: 3px solid #F2D7B6;
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .char-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(244, 140, 6, 0.2);
+    }
+    .char-card.selected {
+      border-color: var(--primary);
+      background: #FFF0D9;
+      box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .char-avatar {
+      width: 60px;
+      height: 60px;
+    }
+    .char-name {
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--brown);
+    }
+    .char-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .char-perk {
+      font-size: 0.74rem;
+      color: var(--brown-light);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    /* 難度選擇 */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .diff-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .diff-card {
+      background: #FFF9EE;
+      border: 3px solid #F2D7B6;
+      border-radius: 16px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .diff-card:hover {
+      transform: translateY(-2px);
+    }
+    .diff-card.selected {
+      border-color: var(--primary);
+      background: #FFF0D9;
+      box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.22);
+    }
+    .diff-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+    .diff-desc {
+      font-size: 0.78rem;
+      color: var(--brown-light);
+      line-height: 1.35;
+    }
+    .diff-best {
+      font-size: 0.74rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      margin-top: 18px;
+      background: linear-gradient(180deg, #F48C06 0%, #E85D04 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 40px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #B34200, 0 10px 20px rgba(232, 93, 4, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #B34200, 0 4px 10px rgba(232, 93, 4, 0.3);
+    }
+
+    .btn-secondary {
+      background: #FFF2DC;
+      color: var(--brown);
+      border: 2px solid #E2C097;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .btn-secondary:hover {
+      background: #FFE4B8;
+    }
+
+    /* ==================== 遊戲主畫面 ==================== */
+    #gameScreen {
+      padding: 8px;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 960px;
+      height: 100%;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #F0CFA4;
+      border-radius: 18px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 12px rgba(74, 44, 42, 0.08);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: #FFF7E8;
+      border: 2px solid #F0CFA4;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--brown);
+    }
+
+    .hud-pill.score {
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--brown-light);
+      font-weight: 700;
+    }
+
+    .new-record {
+      display: inline-block;
+      background: #FFE5E7;
+      color: var(--red);
+      border: 2px solid var(--red);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-actions .btn-primary {
+      margin-top: 0;
+      padding: 10px 26px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- 飄浮分數層 -->
+  <div id="floatLayer" class="float-layer"></div>
+  <!-- 恭賀彩帶/金幣層 -->
+  <div id="confettiLayer" class="confetti-layer"></div>
+  <section id="introScreen" class="screen active">
+    <div class="intro-stage">
+      <div class="intro-sun"></div>
+
+      <div class="intro-shop">
+        <div class="intro-sign">
+          <div class="intro-sign-title">早點小舖</div>
+          <div class="intro-sign-sub">🥟 鍋貼・水餃・熱豆漿 🥛</div>
+        </div>
+        <div class="intro-awning"></div>
+        <div class="intro-window">
+          <div class="intro-shutter">清晨開張中…</div>
+          <div id="introCrew" class="intro-crew"></div>
+          <div class="intro-counter">
+            <div class="intro-food"><span class="intro-food-steam">♨</span>🥟</div>
+            <div class="intro-food"><span class="intro-food-steam" style="animation-delay:0.35s;">♨</span>🍲</div>
+            <div class="intro-food"><span class="intro-food-steam" style="animation-delay:0.65s;">♨</span>🥛</div>
           </div>
         </div>
-        <div class="hud-pill">⏳ <span id="hudTime">90</span>s</div>
-        <div class="hud-pill">🔥 x<span id="hudCombo">0</span></div>
       </div>
-<!-- ... existing code ... -->
-    const DIFFICULTIES = {
-      easy: {
+
+      <div class="intro-footer">
+        <div class="intro-caption">☀️ 早晨暖陽升起，準備開門營業囉！</div>
+        <div class="intro-bar-track">
+          <div class="intro-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <button id="skipIntroBtn" class="intro-skip-btn">跳過動畫 ⏭</button>
+  </section>
+
+  <!-- ==================== 1. 首頁 / 設定畫面 ==================== -->
+  <section id="menuScreen" class="screen">
+    <div class="menu-card">
+      <div class="logo-badge">☀️ 早安營業中</div>
+      <h1 class="game-title">早點小舖：鍋貼水餃豆漿大作戰</h1>
+      <p class="game-subtitle">挑選你的值班店員與關卡難度，快速烹煮鍋貼、水餃與熱豆漿，滿足每一位顧客吧！</p>
+
+      <div class="section-label">🧑‍🍳 選擇店員主角（4 位可更換）</div>
+      <div id="charGrid" class="char-grid"></div>
+
+      <div class="section-label">🎯 選擇關卡難度</div>
+      <div id="diffGrid" class="diff-grid"></div>
+
+      <button id="startBtn" class="btn-primary">開門營業！ ▶</button>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 遊戲主畫面 ==================== -->
+  <section id="gameScreen" class="screen">
+    <div class="game-shell">
+      <!-- 頂部狀態列 -->
+      <header class="hud">
+        <div class="hud-group">
+          <div class="hud-pill" id="hudDiff">🌱 簡易</div>
+          <div class="hud-pill timer" id="hudTimer">⏱ 90s</div>
+          <div class="hud-pill" id="hudScore">⭐ $0</div>
+          <div class="hud-goal-wrap" id="hudGoalWrap">
+            <span id="hudGoalText" style="font-size:0.8rem;font-weight:900;">🎯 目標 $600</span>
+            <div class="hud-goal-bar-track">
+              <div class="hud-goal-bar-fill" id="hudGoalBar"></div>
+            </div>
+          </div>
+          <div class="hud-pill combo" id="hudCombo">🔥 Combo x0</div>
+        </div>
+        <div class="hud-group">
+          <button id="soundToggleBtn" class="icon-btn">🔊 音效開</button>
+          <button id="restartBtn" class="icon-btn">↻ 重玩</button>
+          <button id="homeBtn" class="icon-btn">🏠 主選單</button>
+        </div>
+      </header>
+
+      <!-- 顧客區（上方） -->
+      <div class="customers-area">
+        <div class="area-tag">👥 顧客區（餐點做好後點擊客人上菜）</div>
+        <div id="customersRow" class="customers-row"></div>
+      </div>
+
+      <!-- 店員區（中間） -->
+      <div class="staff-area" id="staffArea">
+        <div class="area-tag">🧑‍🍳 值班櫃台</div>
+        <div id="staffActor" class="staff-actor">
+          <div class="staff-sprite" id="staffSprite">
+            <div class="staff-bubble" id="staffBubble">開工囉！</div>
+            <div id="staffAvatarSvg"></div>
+          </div>
+          <div class="tray-box">
+            <div class="tray-label">手上<br/>餐點</div>
+            <div class="tray-slot" id="tray0"></div>
+            <div class="tray-slot" id="tray1"></div>
+          </div>
+        </div>
+        <div class="counter-plank"></div>
+      </div>
+
+      <!-- 烹煮工作站區（下方） -->
+      <div class="kitchen-area">
+        <!-- 鍋貼煎台 -->
+        <div class="station-group">
+          <div class="station-title">🥟 鍋貼煎台</div>
+          <div class="slots-grid" id="stationDumplingPan"></div>
+        </div>
+        <!-- 水餃大鍋 -->
+        <div class="station-group">
+          <div class="station-title">🍲 水餃大鍋</div>
+          <div class="slots-grid" id="stationBoiled"></div>
+        </div>
+        <!-- 豆漿煮鍋 -->
+        <div class="station-group">
+          <div class="station-title">🥛 豆漿煮鍋</div>
+          <div class="slots-grid" id="stationSoy"></div>
+        </div>
+        <!-- 垃圾桶 / 回收區 -->
+        <div class="trash-station" id="trashBtn" title="點擊倒掉手上所有餐點">
+          <div class="trash-emoji">🗑️</div>
+          <div class="trash-label">回收桶</div>
+          <div class="trash-sub">點擊清空手上餐點</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 結算畫面 ==================== -->
+  <section id="resultScreen" class="screen">
+    <div id="resultCard" class="result-card">
+      <div id="congratsBanner" class="congrats-banner">🎉 恭喜達標！今日營業大成功！</div>
+      <div id="resultCheerAvatar" class="result-cheer-avatar"></div>
+      <h2 style="margin:0; font-size:1.5rem;">🎉 本日營業結束！</h2>
+      <div id="newRecordBadge" class="new-record" style="display:none;">🏆 刷新此難度歷史最高分！</div>
+      <div id="resultRank" class="rank-badge">A</div>
+      <div id="resultComment" style="font-weight:800; color:var(--brown-light); margin-bottom:8px;">手藝不錯，客人超滿意！</div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="resScore">0</div>
+          <div class="stat-lbl">總得分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resServed">0</div>
+          <div class="stat-lbl">服務顧客數</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resMaxCombo">0</div>
+          <div class="stat-lbl">最高連擊</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resBest">0</div>
+          <div class="stat-lbl">歷史最高分</div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="playAgainBtn" class="btn-primary">再玩一次 ↻</button>
+        <button id="backToMenuBtn" class="btn-secondary">更換角色 / 難度</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ============================================================
+     *  音效模組 (Web Audio API - 離線免外部音檔)
+     * ============================================================ */
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, dur = 0.12, type = "sine", vol = 0.12, delay = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+      click() { this.tone(520, 0.06, "triangle", 0.09); },
+      startCook() { this.tone(360, 0.09, "sine", 0.1); this.tone(480, 0.09, "sine", 0.08, 0.06); },
+      ready() { this.tone(660, 0.12, "triangle", 0.11); this.tone(880, 0.16, "triangle", 0.12, 0.09); },
+      serve() { this.tone(587, 0.1, "sine", 0.11); this.tone(784, 0.12, "sine", 0.12, 0.08); this.tone(1046, 0.2, "sine", 0.12, 0.16); },
+      error() { this.tone(220, 0.18, "sawtooth", 0.09); this.tone(160, 0.22, "sawtooth", 0.09, 0.1); },
+      trash() { this.tone(260, 0.09, "square", 0.06); this.tone(180, 0.12, "square", 0.05, 0.06); },
+      tick() { this.tone(920, 0.04, "sine", 0.06); },
+      finish() { this.tone(523, 0.14, "triangle", 0.12); this.tone(659, 0.14, "triangle", 0.12, 0.12); this.tone(784, 0.18, "triangle", 0.13, 0.24); this.tone(1046, 0.3, "triangle", 0.14, 0.38); }
+    };
+
+    /* ============================================================
+     *  角色、難度與餐點資料定義
+     * ============================================================ */
+    const CHARACTERS = [
+      {
+        id: "ming",
+        name: "阿明",
+        role: "熱血新手",
+        perkText: "平均均衡，穩定好上手",
+        cookSpeedMul: 1.0,
+        burnGraceMul: 1.0,
+        patienceMul: 1.0,
+        soyBonus: 0,
+        svg: `
+          <svg viewBox="0 0 80 80" width="100%" height="100%">
+            <circle cx="40" cy="40" r="36" fill="#FFE8C2" stroke="#E85D04" stroke-width="3"/>
+            <path d="M18 68 C20 52, 60 52, 62 68" fill="#E85D04"/>
+            <circle cx="40" cy="36" r="17" fill="#FFD1B3"/>
+            <path d="M23 32 C24 17, 56 17, 57 32 C50 26, 30 26, 23 32Z" fill="#3D2618"/>
+            <rect x="22" y="20" width="36" height="8" rx="4" fill="#FFFFFF" stroke="#E85D04" stroke-width="1.5"/>
+            <circle cx="34" cy="37" r="2.5" fill="#2B1B12"/>
+            <circle cx="46" cy="37" r="2.5" fill="#2B1B12"/>
+            <path d="M34 44 Q40 49 46 44" stroke="#B34200" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: "mei",
+        name: "小美",
+        role: "手腳俐落",
+        perkText: "烹煮速度 +15%",
+        cookSpeedMul: 1.15,
+        burnGraceMul: 1.0,
+        patienceMul: 1.0,
+        soyBonus: 0,
+        svg: `
+          <svg viewBox="0 0 80 80" width="100%" height="100%">
+            <circle cx="40" cy="40" r="36" fill="#FFE4EA" stroke="#E63946" stroke-width="3"/>
+            <circle cx="24" cy="24" r="9" fill="#4A2C2A"/>
+            <circle cx="56" cy="24" r="9" fill="#4A2C2A"/>
+            <path d="M18 68 C20 52, 60 52, 62 68" fill="#E63946"/>
+            <circle cx="40" cy="37" r="17" fill="#FFD6C2"/>
+            <path d="M23 34 C24 18, 56 18, 57 34 C50 27, 30 27, 23 34Z" fill="#4A2C2A"/>
+            <circle cx="34" cy="38" r="2.5" fill="#2B1B12"/>
+            <circle cx="46" cy="38" r="2.5" fill="#2B1B12"/>
+            <circle cx="30" cy="42" r="2.5" fill="#FF9AA2" opacity="0.7"/>
+            <circle cx="50" cy="42" r="2.5" fill="#FF9AA2" opacity="0.7"/>
+            <path d="M35 45 Q40 49 45 45" stroke="#C1121F" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: "grandpa",
+        name: "阿公",
+        role: "老師傅",
+        perkText: "鍋貼/水餃不易焦，容錯 +20%",
+        cookSpeedMul: 1.0,
+        burnGraceMul: 1.2,
+        patienceMul: 1.0,
+        soyBonus: 0,
+        svg: `
+          <svg viewBox="0 0 80 80" width="100%" height="100%">
+            <circle cx="40" cy="40" r="36" fill="#E9F2E1" stroke="#2B9348" stroke-width="3"/>
+            <path d="M18 68 C20 52, 60 52, 62 68" fill="#2B9348"/>
+            <circle cx="40" cy="37" r="17" fill="#F6C6A8"/>
+            <path d="M23 31 C25 18, 55 18, 57 31 L54 27 L26 27 Z" fill="#DDE2E6"/>
+            <rect x="23" y="23" width="34" height="6" rx="3" fill="#2B9348"/>
+            <circle cx="34" cy="37" r="2.3" fill="#2B1B12"/>
+            <circle cx="46" cy="37" r="2.3" fill="#2B1B12"/>
+            <path d="M30 45 Q40 40 50 45 Q40 50 30 45Z" fill="#EFEFEF"/>
+            <path d="M35 47 Q40 50 45 47" stroke="#6B4423" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: "soygirl",
+        name: "豆漿妹",
+        role: "人氣王",
+        perkText: "顧客耐心 +15%，豆漿出餐 +25 分",
+        cookSpeedMul: 1.0,
+        burnGraceMul: 1.0,
+        patienceMul: 1.15,
+        soyBonus: 25,
+        svg: `
+          <svg viewBox="0 0 80 80" width="100%" height="100%">
+            <circle cx="40" cy="40" r="36" fill="#FFF3CC" stroke="#F48C06" stroke-width="3"/>
+            <path d="M18 68 C20 52, 60 52, 62 68" fill="#F48C06"/>
+            <circle cx="40" cy="37" r="17" fill="#FFE0C8"/>
+            <path d="M22 36 C21 17, 59 17, 58 36 C52 26, 28 26, 22 36Z" fill="#6F4E37"/>
+            <polygon points="40,14 43,21 50,21 44,25 46,32 40,28 34,32 36,25 30,21 37,21" fill="#FFD166" stroke="#E85D04" stroke-width="1"/>
+            <circle cx="34" cy="38" r="2.5" fill="#2B1B12"/>
+            <circle cx="46" cy="38" r="2.5" fill="#2B1B12"/>
+            <path d="M34 45 Q40 50 46 45" stroke="#D04B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`
+      }
+    ];
+
+    const DIFFICULTIES = [
+      {
         id: "easy",
         name: "簡易",
-        badge: "簡易",
+        badge: "🌱 簡易",
         duration: 90,
-        targetScore: 600,
-        maxCustomers: 3,
-        spawnInterval: [3.2, 4.4],
-        patience: 26,
-        cookTimeMul: 1.0,
-        burnGrace: 10,
-        allowMultiOrder: false
+        goal: 600,
+        maxCustomers: 2,
+        spawnInterval: [2.2, 3.6],
+        patienceRange: [28, 36],
+        cookMul: 1.0,
+        burnGrace: 10.5,
+        desc: "90 秒｜目標 $600｜最多 2 位顧客"
       },
-      normal: {
+      {
         id: "normal",
         name: "普通",
-        badge: "普通",
-        duration: 80,
-        targetScore: 1100,
-        maxCustomers: 4,
-        spawnInterval: [2.4, 3.6],
-        patience: 21,
-        cookTimeMul: 0.92,
-        burnGrace: 7.5,
-        allowMultiOrder: true
+        badge: "🔥 普通",
+        duration: 75,
+        goal: 1100,
+        maxCustomers: 3,
+        spawnInterval: [1.8, 3.0],
+        patienceRange: [22, 29],
+        cookMul: 0.92,
+        burnGrace: 8.5,
+        desc: "75 秒｜目標 $1,100｜最多 3 位顧客"
       },
-      hard: {
+      {
         id: "hard",
         name: "困難",
-        badge: "困難",
-        duration: 75,
-        targetScore: 1800,
-        maxCustomers: 5,
-        spawnInterval: [1.8, 2.8],
-        patience: 16.5,
-        cookTimeMul: 0.85,
-        burnGrace: 5.5,
-        allowMultiOrder: true
+        badge: "⚡ 困難",
+        duration: 60,
+        goal: 1800,
+        maxCustomers: 4,
+        spawnInterval: [1.3, 2.3],
+        patienceRange: [17, 23],
+        cookMul: 0.85,
+        burnGrace: 6.8,
+        desc: "60 秒｜目標 $1,800｜最多 4 位顧客"
+      }
+    ];
+
+    const FOODS = {
+      potsticker: {
+        id: "potsticker",
+        name: "鍋貼",
+        readyName: "金黃鍋貼",
+        emoji: "🥟",
+        rawEmoji: "🥟",
+        burntEmoji: "🔥",
+        burntName: "焦掉了",
+        cookTime: 3.8,
+        canBurn: true,
+        points: 100
+      },
+      dumpling: {
+        id: "dumpling",
+        name: "水餃",
+        readyName: "飽滿水餃",
+        emoji: "🍲",
+        rawEmoji: "⚪",
+        burntEmoji: "🫠",
+        burntName: "煮爛了",
+        cookTime: 4.2,
+        canBurn: true,
+        points: 110
+      },
+      soy: {
+        id: "soy",
+        name: "豆漿",
+        readyName: "熱豆漿",
+        emoji: "🥛",
+        rawEmoji: "🫘",
+        burntEmoji: "🥛",
+        burntName: "",
+        cookTime: 3.0,
+        canBurn: false,
+        points: 80
       }
     };
-<!-- ... existing code ... -->
-    function updateHUD() {
-      const diff = getDiff();
-      const target = diff.targetScore || 600;
-      const pct = Math.min(100, Math.round((state.score / target) * 100));
 
-      document.getElementById("hudScore").textContent = state.score;
-      const targetEl = document.getElementById("hudTarget");
-      if (targetEl) targetEl.textContent = target;
-      const pctEl = document.getElementById("hudTargetPct");
-      if (pctEl) pctEl.textContent = pct + "%";
-      const barEl = document.getElementById("hudTargetBar");
-      if (barEl) {
-        barEl.style.width = pct + "%";
-        barEl.classList.toggle("achieved", state.score >= target);
-      }
+    const CUSTOMER_EMOJIS = ["🧑", "👩", "👨", "👵", "👴", "👩‍💼", "👨‍🎓", "👩‍🍳", "🧔", "👧"];
 
-      document.getElementById("hudTime").textContent = Math.max(0, Math.ceil(state.timeLeft));
-      document.getElementById("hudCombo").textContent = state.combo;
+    /* ============================================================
+     *  遊戲狀態
+     * ============================================================ */
+    const state = {
+      selectedCharId: "ming",
+      selectedDiffId: "easy",
+      screen: "menu",
+      running: false,
+      timeLeft: 90,
+      lastTickSec: 90,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      servedCount: 0,
+      tray: [], // 最多 2 份 { foodId, burnt }
+      customers: [],
+      stations: {
+        potsticker: [],
+        dumpling: [],
+        soy: []
+      },
+      spawnTimer: 1.0,
+      lastFrameTime: 0,
+      rafId: null,
+      bubbleTimer: null,
+      nextCustId: 1
+    };
+
+    const getChar = () => CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+    const getDiff = () => DIFFICULTIES.find(d => d.id === state.selectedDiffId) || DIFFICULTIES[0];
+    const getHighScoreKey = (diffId) => `breakfast_shop_best_${diffId}`;
+    const getHighScore = (diffId) => parseInt(localStorage.getItem(getHighScoreKey(diffId)) || "0", 10);
+    const setHighScore = (diffId, val) => localStorage.setItem(getHighScoreKey(diffId), String(val));
+
+    /* ============================================================
+     *  畫面切換與首頁渲染
+     * ============================================================ */
+    function showScreen(name) {
+      state.screen = name;
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(name + "Screen").classList.add("active");
     }
-<!-- ... existing code ... -->
-    function endGame() {
-      state.running = false;
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+
+    function renderMenu() {
+      const charGrid = document.getElementById("charGrid");
+      charGrid.innerHTML = "";
+      CHARACTERS.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "char-card" + (c.id === state.selectedCharId ? " selected" : "");
+        card.innerHTML = `
+          <div class="char-avatar">${c.svg}</div>
+          <div class="char-name">${c.name}</div>
+          <div class="char-role">${c.role}</div>
+          <div class="char-perk">${c.perkText}</div>
+        `;
+        card.addEventListener("click", () => {
+          Sound.init();
+          Sound.click();
+          state.selectedCharId = c.id;
+          renderMenu();
+        });
+        charGrid.appendChild(card);
+      });
+
+      const diffGrid = document.getElementById("diffGrid");
+      diffGrid.innerHTML = "";
+      DIFFICULTIES.forEach(d => {
+        const best = getHighScore(d.id);
+        const card = document.createElement("div");
+        card.className = "diff-card" + (d.id === state.selectedDiffId ? " selected" : "");
+        card.innerHTML = `
+          <div class="diff-title">${d.badge}</div>
+          <div class="diff-desc">${d.desc}</div>
+          <div class="diff-best">最高分：${best}</div>
+        `;
+        card.addEventListener("click", () => {
+          Sound.init();
+          Sound.click();
+          state.selectedDiffId = d.id;
+          renderMenu();
+        });
+        diffGrid.appendChild(card);
+      });
+    }
+
+    /* ============================================================
+     *  飄浮文字與店員動作
+     * ============================================================ */
+    function spawnFloat(text, x, y, color = "#E85D04") {
+      const layer = document.getElementById("floatLayer");
+      const el = document.createElement("div");
+      el.className = "float-text";
+      el.textContent = text;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.color = color;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    function moveStaffTo(percentLeft, msg = "") {
+      const actor = document.getElementById("staffActor");
+      const sprite = document.getElementById("staffSprite");
+      const bubble = document.getElementById("staffBubble");
+      const clamped = Math.max(20, Math.min(80, percentLeft));
+      actor.style.left = clamped + "%";
+      sprite.classList.remove("hop");
+      void sprite.offsetWidth;
+      sprite.classList.add("hop");
+
+      if (msg) {
+        bubble.textContent = msg;
+        bubble.classList.add("show");
+        clearTimeout(state.bubbleTimer);
+        state.bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 900);
+      }
+    }
+
+    /* ============================================================
+     *  遊戲初始化與主迴圈
+     * ============================================================ */
+    function startGame() {
+      Sound.init();
+      Sound.click();
 
       const diff = getDiff();
-      const target = diff.targetScore || 600;
-      const passed = state.score >= target;
-      const bestKey = `breakfast_best_${state.selectedDiffId}`;
-      const prevBest = Number(localStorage.getItem(bestKey) || 0);
-      const isNewBest = state.score > prevBest;
-      if (isNewBest) localStorage.setItem(bestKey, String(state.score));
+      const ch = getChar();
 
-      const statusBadge = passed
-        ? `<div class="result-badge pass">🎉 恭喜！今日營業額已達標（$${target}）</div>`
-        : `<div class="result-badge fail">💪 加油！距離今日目標還差 $${target - state.score}</div>`;
+      state.running = true;
+      state.timeLeft = diff.duration;
+      state.lastTickSec = diff.duration;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.servedCount = 0;
+      state.tray = [];
+      state.customers = [];
+      state.spawnTimer = 0.6;
+      state.nextCustId = 1;
 
-      const modal = document.getElementById("resultModal");
-      const box = document.getElementById("resultBox");
-      if (box) {
-        box.innerHTML = `
-          <h2>打烊結算</h2>
-          ${statusBadge}
-          <p style="font-size:18px; font-weight:900; color:var(--primary-dark); margin:8px 0;">
-            今日營業額：$${state.score} ${isNewBest ? "🏆 新紀錄!" : ""}
-          </p>
-          <p style="font-size:14px; color:#6D4C41; margin:4px 0;">
-            目標額度：$${target}｜服務顧客：${state.servedCount} 位｜最高連擊：x${state.maxCombo}
-          </p>
-          <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
-            <button class="btn-primary" onclick="startGame()">再來一局</button>
-            <button class="btn-secondary" onclick="backToMenu()">更換店員/難度</button>
-          </div>
+      state.stations = {
+        potsticker: [createSlot("potsticker"), createSlot("potsticker")],
+        dumpling: [createSlot("dumpling"), createSlot("dumpling")],
+        soy: [createSlot("soy"), createSlot("soy")]
+      };
+
+      document.getElementById("staffAvatarSvg").innerHTML = ch.svg;
+      document.getElementById("hudDiff").textContent = diff.badge;
+      document.getElementById("customersRow").style.setProperty("--cust-cols", diff.maxCustomers);
+
+      buildStationDOM();
+      renderTray();
+      renderCustomers();
+      updateHUD();
+      moveStaffTo(50, "歡迎光臨！");
+
+      showScreen("game");
+
+      // 開局先來第一位客人
+      spawnCustomer();
+
+      state.lastFrameTime = performance.now();
+      cancelAnimationFrame(state.rafId);
+      state.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function createSlot(foodId) {
+      return {
+        foodId,
+        status: "idle", // idle | cooking | ready | burnt
+        progress: 0,
+        burnTimer: 0
+      };
+    }
+
+    function buildStationDOM() {
+      const map = {
+        potsticker: { elId: "stationDumplingPan", pos: 24 },
+        dumpling: { elId: "stationBoiled", pos: 50 },
+        soy: { elId: "stationSoy", pos: 74 }
+      };
+
+      Object.keys(map).forEach(foodId => {
+        const container = document.getElementById(map[foodId].elId);
+        container.innerHTML = "";
+        state.stations[foodId].forEach((slot, idx) => {
+          const div = document.createElement("div");
+          div.className = "cook-slot idle";
+          div.id = `slot_${foodId}_${idx}`;
+          div.addEventListener("click", (e) => onSlotClick(foodId, idx, map[foodId].pos, e));
+          container.appendChild(div);
+          updateSlotDOM(foodId, idx);
+        });
+      });
+    }
+
+    function updateSlotDOM(foodId, idx) {
+      const slot = state.stations[foodId][idx];
+      const food = FOODS[foodId];
+      const el = document.getElementById(`slot_${foodId}_${idx}`);
+      if (!el) return;
+
+      el.className = `cook-slot ${slot.status}`;
+
+      if (slot.status === "idle") {
+        el.innerHTML = `
+          <div class="slot-emoji" style="opacity:0.4;">${food.emoji}</div>
+          <div class="slot-status">點擊煮${food.name}</div>
+        `;
+      } else if (slot.status === "cooking") {
+        const pct = Math.min(100, Math.round(slot.progress * 100));
+        el.innerHTML = `
+          <span class="steam" style="left:28%;">♨</span>
+          <span class="steam" style="left:62%; animation-delay:0.45s;">♨</span>
+          <div class="slot-emoji">${food.rawEmoji}</div>
+          <div class="slot-status">烹煮中 ${pct}%</div>
+          <div class="slot-bar-wrap"><div class="slot-bar" style="width:${pct}%;"></div></div>
+        `;
+      } else if (slot.status === "ready") {
+        const diff = getDiff();
+        const ch = getChar();
+        const maxGrace = diff.burnGrace * ch.burnGraceMul;
+        const remainPct = food.canBurn ? Math.max(0, 100 - (slot.burnTimer / maxGrace) * 100) : 100;
+        const barColor = remainPct > 45 ? "#2B9348" : (remainPct > 20 ? "#F48C06" : "#E63946");
+        el.innerHTML = `
+          <div class="slot-emoji">${food.emoji}</div>
+          <div class="slot-status" style="color:#1F6F37;">${food.readyName} (可取)</div>
+          ${food.canBurn ? `<div class="slot-bar-wrap"><div class="slot-bar" style="width:${remainPct}%; background:${barColor};"></div></div>` : ""}
+        `;
+      } else if (slot.status === "burnt") {
+        el.innerHTML = `
+          <div class="slot-emoji">${food.burntEmoji}</div>
+          <div class="slot-status" style="color:#C1121F;">${food.burntName}！點擊丟棄</div>
         `;
       }
-      if (modal) modal.classList.add("show");
-      Sound.serve();
     }
-<!-- ... existing code ... -->
+
+    function onSlotClick(foodId, idx, posX, evt) {
+      if (!state.running) return;
+      Sound.init();
+      const slot = state.stations[foodId][idx];
+      const food = FOODS[foodId];
+      const rect = evt.currentTarget.getBoundingClientRect();
+      const fx = rect.left + rect.width / 2;
+      const fy = rect.top + 10;
+
+      if (slot.status === "idle") {
+        slot.status = "cooking";
+        slot.progress = 0;
+        slot.burnTimer = 0;
+        Sound.startCook();
+        moveStaffTo(posX, `開始做${food.name}！`);
+        updateSlotDOM(foodId, idx);
+      } else if (slot.status === "ready") {
+        if (state.tray.length >= 2) {
+          Sound.error();
+          spawnFloat("手上拿滿了！", fx, fy, "#E63946");
+          moveStaffTo(posX, "手上滿啦！");
+          return;
+        }
+        state.tray.push({ foodId, burnt: false });
+        slot.status = "idle";
+        slot.progress = 0;
+        slot.burnTimer = 0;
+        Sound.click();
+        moveStaffTo(posX, `拿到${food.name}！`);
+        updateSlotDOM(foodId, idx);
+        renderTray();
+        renderCustomers();
+      } else if (slot.status === "burnt") {
+        slot.status = "idle";
+        slot.progress = 0;
+        slot.burnTimer = 0;
+        Sound.trash();
+        spawnFloat("倒掉焦掉餐點", fx, fy, "#A63429");
+        moveStaffTo(posX, "哎呀焦掉了！");
+        updateSlotDOM(foodId, idx);
+      } else if (slot.status === "cooking") {
+        spawnFloat("再等一下喔～", fx, fy, "#7A5448");
+      }
+    }
+
+    function renderTray() {
+      for (let i = 0; i < 2; i++) {
+        const el = document.getElementById(`tray${i}`);
+        const item = state.tray[i];
+        if (!item) {
+          el.className = "tray-slot";
+          el.innerHTML = "";
+        } else {
+          const food = FOODS[item.foodId];
+          el.className = "tray-slot filled";
+          el.innerHTML = `
+            <div>${food.emoji}</div>
+            <div class="slot-name">${food.name}</div>
+          `;
+        }
+      }
+    }
+
+    function spawnCustomer() {
+      const diff = getDiff();
+      const ch = getChar();
+      if (state.customers.length >= diff.maxCustomers) return;
+
+      const foodKeys = Object.keys(FOODS);
+      // 隨機 1~2 樣餐點（難度越高，2 樣機率越高）
+      const twoItemProb = diff.id === "easy" ? 0.45 : diff.id === "normal" ? 0.65 : 0.8;
+      const count = Math.random() < twoItemProb ? 2 : 1;
+      const orders = [];
+      for (let i = 0; i < count; i++) {
+        orders.push(foodKeys[Math.floor(Math.random() * foodKeys.length)]);
+      }
+
+      const [minP, maxP] = diff.patienceRange;
+      const maxPatience = (minP + Math.random() * (maxP - minP)) * ch.patienceMul;
+
+      state.customers.push({
+        id: state.nextCustId++,
+        emoji: CUSTOMER_EMOJIS[Math.floor(Math.random() * CUSTOMER_EMOJIS.length)],
+        orders, // 未完成的餐點 id 陣列
+        patience: maxPatience,
+        maxPatience,
+        state: "waiting" // waiting | happy | angry
+      });
+
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const row = document.getElementById("customersRow");
+      const diff = getDiff();
+      row.innerHTML = "";
+
+      for (let i = 0; i < diff.maxCustomers; i++) {
+        const seat = document.createElement("div");
+        seat.className = "customer-slot";
+        const cust = state.customers[i];
+
+        if (!cust) {
+          seat.innerHTML = `<div class="empty-seat">空位等待中…</div>`;
+        } else {
+          const canServe = cust.state === "waiting" && cust.orders.some(o => state.tray.some(t => t.foodId === o));
+          const card = document.createElement("div");
+          card.className = "customer-card"
+            + (canServe ? " can-serve" : "")
+            + (cust.state === "happy" ? " leaving-happy" : "")
+            + (cust.state === "angry" ? " leaving-angry" : "");
+
+          const pct = Math.max(0, Math.min(100, (cust.patience / cust.maxPatience) * 100));
+          const barColor = pct > 55 ? "#2B9348" : (pct > 25 ? "#F48C06" : "#E63946");
+
+          const orderChips = cust.orders.map(o => {
+            const food = FOODS[o];
+            const matched = state.tray.some(t => t.foodId === o);
+            return `<span class="order-chip ${matched ? "matched" : ""}">${food.emoji} ${food.name}</span>`;
+          }).join("");
+
+          card.innerHTML = `
+            <div class="cust-top">
+              <div class="cust-emoji">${cust.state === "happy" ? "😄" : (cust.state === "angry" ? "😡" : cust.emoji)}</div>
+            </div>
+            <div class="cust-bubble">${cust.orders.length ? orderChips : "<span style='color:#2B9348;font-weight:900;'>謝謝招待！</span>"}</div>
+            <div class="patience-wrap">
+              <div class="patience-bar" id="pbar_${cust.id}" style="width:${pct}%; background:${barColor};"></div>
+            </div>
+          `;
+
+          card.addEventListener("click", (e) => onCustomerClick(cust.id, i, diff.maxCustomers, e));
+          seat.appendChild(card);
+        }
+        row.appendChild(seat);
+      }
+    }
+
+    function onCustomerClick(custId, seatIndex, maxSeats, evt) {
+      if (!state.running) return;
+      Sound.init();
+      const cust = state.customers.find(c => c.id === custId && c.state === "waiting");
+      if (!cust) return;
+
+      const rect = evt.currentTarget.getBoundingClientRect();
+      const fx = rect.left + rect.width / 2;
+      const fy = rect.top + 16;
+
+      if (state.tray.length === 0) {
+        spawnFloat("手上沒有餐點喔！", fx, fy, "#7A5448");
+        return;
+      }
+
+      // 一次可把手上所有符合該客人需求的餐點都送出去
+      let deliveredAny = false;
+      let soyCount = 0;
+      let basePoints = 0;
+
+      for (let t = state.tray.length - 1; t >= 0; t--) {
+        const trayItem = state.tray[t];
+        const orderIdx = cust.orders.indexOf(trayItem.foodId);
+        if (orderIdx !== -1) {
+          cust.orders.splice(orderIdx, 1);
+          state.tray.splice(t, 1);
+          basePoints += FOODS[trayItem.foodId].points;
+          if (trayItem.foodId === "soy") soyCount++;
+          deliveredAny = true;
+        }
+      }
+
+      const staffPos = ((seatIndex + 0.5) / maxSeats) * 100;
+
+      if (!deliveredAny) {
+        Sound.error();
+        spawnFloat("客人不要這個喔！", fx, fy, "#E63946");
+        moveStaffTo(staffPos, "送錯囉～");
+        return;
+      }
+
+      const ch = getChar();
+      const soyBonus = soyCount * ch.soyBonus;
+      state.score += basePoints + soyBonus;
+      moveStaffTo(staffPos, "請慢用！");
+      renderTray();
+
+      if (cust.orders.length === 0) {
+        // 整單完成！加連擊與小費
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.servedCount++;
+
+        const tip = Math.round((cust.patience / cust.maxPatience) * 50);
+        const comboBonus = Math.min(state.combo, 8) * 15;
+        const totalGain = basePoints + soyBonus + tip + comboBonus;
+        state.score += tip + comboBonus;
+
+        Sound.serve();
+        cust.state = "happy";
+        spawnFloat(`+${totalGain} ${state.combo >= 2 ? `Combo x${state.combo}!` : "完美出餐!"}`, fx, fy, "#2B9348");
+        renderCustomers();
+
+        setTimeout(() => {
+          state.customers = state.customers.filter(c => c.id !== cust.id);
+          renderCustomers();
+        }, 380);
+      } else {
+        Sound.click();
+        spawnFloat(`+${basePoints + soyBonus}`, fx, fy, "#E85D04");
+        renderCustomers();
+      }
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const diff = getDiff();
+      const t = Math.max(0, Math.ceil(state.timeLeft));
+      const timerEl = document.getElementById("hudTimer");
+      timerEl.textContent = `⏱ ${t}s`;
+      timerEl.classList.toggle("warning", t <= 10);
+
+      document.getElementById("hudScore").textContent = `⭐ $${state.score}`;
+
+      const goalPct = Math.max(0, Math.min(100, (state.score / diff.goal) * 100));
+      const reached = state.score >= diff.goal;
+      document.getElementById("hudGoalText").textContent = reached
+        ? `🏆 已達標 $${diff.goal}`
+        : `🎯 目標 $${diff.goal}`;
+      document.getElementById("hudGoalBar").style.width = `${goalPct}%`;
+      document.getElementById("hudGoalWrap").classList.toggle("reached", reached);
+
+      const comboEl = document.getElementById("hudCombo");
+      comboEl.textContent = `🔥 Combo x${state.combo}`;
+      comboEl.classList.toggle("active", state.combo >= 2);
+    }
+
+    function gameLoop(now) {
+      if (!state.running) return;
+      const dt = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+
+      const diff = getDiff();
+      const ch = getChar();
+
+      // 1. 倒數計時
+      state.timeLeft -= dt;
+      const secNow = Math.ceil(state.timeLeft);
+      if (secNow !== state.lastTickSec) {
+        state.lastTickSec = secNow;
+        if (secNow <= 5 && secNow > 0) Sound.tick();
+        updateHUD();
+      }
+      if (state.timeLeft <= 0) {
+        endGame();
+        return;
+      }
+
+      // 2. 更新工作站進度
+      Object.keys(state.stations).forEach(foodId => {
+        const food = FOODS[foodId];
+        state.stations[foodId].forEach((slot, idx) => {
+          if (slot.status === "cooking") {
+            const totalTime = (food.cookTime * diff.cookMul) / ch.cookSpeedMul;
+            slot.progress += dt / totalTime;
+            if (slot.progress >= 1) {
+              slot.progress = 1;
+              slot.status = "ready";
+              slot.burnTimer = 0;
+              Sound.ready();
+            }
+            updateSlotDOM(foodId, idx);
+          } else if (slot.status === "ready" && food.canBurn) {
+            slot.burnTimer += dt;
+            const maxGrace = diff.burnGrace * ch.burnGraceMul;
+            if (slot.burnTimer >= maxGrace) {
+              slot.status = "burnt";
+              Sound.error();
+            }
+            updateSlotDOM(foodId, idx);
+          }
+        });
+      });
+
+      // 3. 更新顧客耐心條
+      let needCustomerRerender = false;
+      const spawnRange = diff.spawnInterval;
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0 && state.customers.length < diff.maxCustomers) {
+        spawnCustomer();
+        state.spawnTimer = spawnRange[0] + Math.random() * (spawnRange[1] - spawnRange[0]);
+      }
+
+      for (let i = state.customers.length - 1; i >= 0; i--) {
+        const cust = state.customers[i];
+        if (cust.state !== "waiting") continue;
+        cust.patience -= dt;
+        const pbar = document.getElementById(`pbar_${cust.id}`);
+        if (pbar) {
+          const pct = Math.max(0, Math.min(100, (cust.patience / cust.maxPatience) * 100));
+          pbar.style.width = `${pct}%`;
+          pbar.style.backgroundColor = pct > 55 ? "#2B9348" : (pct > 25 ? "#F48C06" : "#E63946");
+        }
+        if (cust.patience <= 0) {
+          cust.patience = 0;
+          cust.state = "angry";
+          state.combo = 0;
+          Sound.error();
+          spawnFloat("客人等太久生氣離開了！", window.innerWidth * 0.5, 140, "#E63946");
+          needCustomerRerender = true;
+          updateHUD();
+          const leavingId = cust.id;
+          setTimeout(() => {
+            state.customers = state.customers.filter(c => c.id !== leavingId);
+            renderCustomers();
+          }, 380);
+        }
+      }
+
+      if (needCustomerRerender) {
+        renderCustomers();
+      }
+
+      state.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function spawnCongratsConfetti() {
+      const layer = document.getElementById("confettiLayer");
+      layer.innerHTML = "";
+      const items = ["🎉", "🪙", "⭐", "🎊", "✨", "🥟"];
+      const colors = ["#E85D04", "#FAA307", "#2B9348", "#E63946", "#3A86FF"];
+
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        const isEmoji = i % 2 === 0;
+        piece.textContent = isEmoji ? items[i % items.length] : "■";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.fontSize = isEmoji ? `${1.1 + Math.random() * 0.9}rem` : `${0.8 + Math.random() * 0.6}rem`;
+        piece.style.color = colors[i % colors.length];
+        const dur = 2.2 + Math.random() * 2.1;
+        const delay = Math.random() * 0.9;
+        piece.style.animationDuration = `${dur}s`;
+        piece.style.animationDelay = `${delay}s`;
+        layer.appendChild(piece);
+      }
+
+      setTimeout(() => { layer.innerHTML = ""; }, 5200);
+    }
+
+    function endGame() {
+      state.running = false;
+      cancelAnimationFrame(state.rafId);
+
+      const diff = getDiff();
+      const ch = getChar();
+      const goalReached = state.score >= diff.goal;
+
+      if (goalReached) {
+        Sound.serve();
+        Sound.finish();
+        spawnCongratsConfetti();
+      } else {
+        Sound.finish();
+      }
+
+      const prevBest = getHighScore(diff.id);
+      const isNewRecord = state.score > prevBest;
+      if (isNewRecord) setHighScore(diff.id, state.score);
+
+      // 評價分級
+      let rank = "C";
+      let comment = `距離今日目標 $${diff.goal} 還差 $${Math.max(0, diff.goal - state.score)}，再接再厲！`;
+      if (state.score >= diff.goal * 1.45) {
+        rank = "S";
+        comment = `超額完成每日目標 $${diff.goal}！簡直是台式早餐界傳奇店長！`;
+      } else if (goalReached) {
+        rank = "A";
+        comment = `成功達成每日營業額目標 $${diff.goal}！客人超滿意！`;
+      } else if (state.score >= diff.goal * 0.7) {
+        rank = "B";
+        comment = `表現不錯，差一點就達標 $${diff.goal} 了！`;
+      }
+
+      const card = document.getElementById("resultCard");
+      const banner = document.getElementById("congratsBanner");
+      const cheerAvatar = document.getElementById("resultCheerAvatar");
+      card.classList.toggle("goal-reached", goalReached);
+      banner.classList.toggle("show", goalReached);
+      cheerAvatar.innerHTML = ch.svg;
+      cheerAvatar.classList.toggle("cheering", goalReached);
+
+      document.getElementById("resultRank").textContent = rank;
+      document.getElementById("resultComment").textContent = comment;
+      document.getElementById("resScore").textContent = `$${state.score}`;
+      document.getElementById("resServed").textContent = state.servedCount;
+      document.getElementById("resMaxCombo").textContent = state.maxCombo;
+      document.getElementById("resBest").textContent = `$${Math.max(prevBest, state.score)}`;
+      document.getElementById("newRecordBadge").style.display = isNewRecord ? "inline-block" : "none";
+
+      showScreen("result");
+    }
+
+    /* ============================================================
+     *  按鈕事件綁定
+     * ============================================================ */
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("restartBtn").addEventListener("click", startGame);
+    document.getElementById("playAgainBtn").addEventListener("click", startGame);
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      state.running = false;
+      cancelAnimationFrame(state.rafId);
+      Sound.click();
+      renderMenu();
+      showScreen("menu");
+    });
+
+    document.getElementById("backToMenuBtn").addEventListener("click", () => {
+      Sound.click();
+      renderMenu();
+      showScreen("menu");
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      Sound.init();
+      Sound.enabled = !Sound.enabled;
+      e.currentTarget.textContent = Sound.enabled ? "🔊 音效開" : "🔇 音效關";
+      if (Sound.enabled) Sound.click();
+    });
+
+    document.getElementById("trashBtn").addEventListener("click", (e) => {
+      if (!state.running) return;
+      Sound.init();
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (state.tray.length > 0) {
+        state.tray = [];
+        Sound.trash();
+        renderTray();
+        renderCustomers();
+        moveStaffTo(80, "清空餐點囉！");
+        spawnFloat("已清空手上餐點", rect.left + rect.width / 2, rect.top, "#A63429");
+      } else {
+        spawnFloat("手上本來就是空的", rect.left + rect.width / 2, rect.top, "#7A5448");
+      }
+    });
+
+    // 初始化首頁
+    renderMenu();
+
+    /* ============================================================
+     *  五秒開場動畫控制
+     * ============================================================ */
+    (function initIntro() {
+      const introScreen = document.getElementById("introScreen");
+      const introCrew = document.getElementById("introCrew");
+      const skipBtn = document.getElementById("skipIntroBtn");
+      let introDone = false;
+
+      // 將 4 位五官鮮明的 Q 版店員小人放進開場動畫窗台
+      introCrew.innerHTML = CHARACTERS.map(c => `<div class="intro-char">${c.svg}</div>`).join("");
+
+      function finishIntro() {
+        if (introDone) return;
+        introDone = true;
+        clearTimeout(autoTimer);
+        Sound.init();
+        Sound.serve();
+        introScreen.classList.add("fade-out");
+        setTimeout(() => {
+          introScreen.classList.remove("active", "fade-out");
+          showScreen("menu");
+        }, 580);
+      }
+
+      skipBtn.addEventListener("click", finishIntro);
+      const autoTimer = setTimeout(finishIntro, 5000);
+    })();
+  </script>
+</body>
+</html>
