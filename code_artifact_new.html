@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>煎鍋貼大師 - 完美冰花酥脆挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 248, 225, 0.9), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(255, 228, 181, 0.7), transparent 55%),
+        repeating-linear-gradient(
+          90deg,
+          #F3DEC1 0px,
+          #F3DEC1 48px,
+          #EED4B2 48px,
+          #EED4B2 50px
+        );
+      color: #4A2E1B;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .wood-panel {
+      background: linear-gradient(180deg, #FFF8EC 0%, #F7E5C8 100%);
+      border: 3px solid #D4A373;
+      box-shadow: 0 12px 28px rgba(120, 72, 32, 0.16), inset 0 2px 0 rgba(255,255,255,0.75);
+    }
+    .wood-panel {
+      background: linear-gradient(180deg, #FDF2E1 0%, #F5DEC0 100%);
+      border: 3px solid #D4A373;
+      box-shadow: 0 8px 20px rgba(139, 90, 43, 0.15), inset 0 2px 0 rgba(255,255,255,0.6);
+    }
+    .btn-game {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn-game:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+      box-shadow: none;
+      transform: none;
+    }
+    .step-active {
+      animation: pulse-ring 1.8s infinite;
+      border-color: #EA580C !important;
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.55), 0 4px 0 rgba(0,0,0,0.2); }
+      70% { box-shadow: 0 0 0 8px rgba(234, 88, 12, 0), 0 4px 0 rgba(0,0,0,0.2); }
+      100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0), 0 4px 0 rgba(0,0,0,0.2); }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+    .steam-badge {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(4px);
+    }
+    .meter-golden-zone {
+      background: linear-gradient(90deg, #FDE047 0%, #F59E0B 50%, #D97706 100%);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-2 sm:p-4">
+
+  <!-- 頂部標題列 -->
+  <header class="w-full max-w-2xl flex items-center justify-between mb-2 px-1">
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 rounded-full bg-amber-500 border-2 border-amber-700 flex items-center justify-center text-xl shadow-md">
+        🥟
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-wide text-amber-900 leading-tight">煎鍋貼大師</h1>
+        <p class="text-[11px] sm:text-xs text-amber-700 font-medium">完美金黃冰花・台灣早餐店挑戰</p>
+      </div>
+    </div>
+    <button id="muteBtn" class="p-2 sm:px-3 sm:py-1.5 rounded-full bg-white/80 border-2 border-amber-300 text-amber-900 font-bold text-xs sm:text-sm flex items-center gap-1 shadow-sm hover:bg-white transition">
+      <span id="muteIcon">🔊</span>
+      <span class="hidden sm:inline" id="muteText">音效開</span>
+    </button>
+  </header>
+
+  <!-- 主遊戲區 -->
+  <main class="w-full max-w-2xl wood-panel rounded-3xl p-3 sm:p-4 flex flex-col gap-3">
+
+    <!-- 步驟提示橫幅 -->
+    <div class="bg-amber-100/90 border-2 border-amber-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="stepBadge" class="shrink-0 px-2 py-0.5 rounded-full bg-orange-500 text-white text-xs font-black">步驟 1/6</span>
+        <p id="guideText" class="text-sm sm:text-base font-bold text-amber-950 truncate">點擊「倒油」熱鍋，讓油均勻鋪滿鍋底！</p>
+      </div>
+      <div id="countBadge" class="shrink-0 hidden text-xs font-bold bg-white px-2 py-1 rounded-full text-orange-600 border border-orange-200">
+        0 / 8 顆
+      </div>
+    </div>
+
+    <!-- 狀態儀表板（熟度、底部焦度/冰花、水分值） -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <!-- 底部色澤 / 熟度 -->
+      <div class="bg-white/80 rounded-2xl p-2 border border-amber-200 shadow-inner">
+        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+          <span class="text-amber-900">🍳 底部冰花熟度</span>
+          <span id="crispLabel" class="text-slate-500">生白</span>
+        </div>
+        <div class="relative w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+          <!-- 完美金黃區間提示 (55% ~ 80%) -->
+          <div class="absolute top-0 bottom-0 left-[55%] w-[25%] meter-golden-zone opacity-45 border-x border-amber-600/60" title="完美金黃區"></div>
+          <div id="crispBar" class="h-full w-0 rounded-full transition-all duration-100" style="background: #F3E5AB;"></div>
+        </div>
+        <div class="flex justify-between text-[9px] text-amber-800/70 font-medium mt-0.5 px-0.5">
+          <span>生白</span>
+          <span>微熟</span>
+          <span class="text-amber-600 font-bold">金黃酥脆</span>
+          <span class="text-stone-700">焦黑</span>
+        </div>
+      </div>
+
+      <!-- 內部熟度 -->
+      <div class="bg-white/80 rounded-2xl p-2 border border-amber-200 shadow-inner">
+        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+          <span class="text-amber-900">🥩 內餡熟度</span>
+          <span id="insideLabel" class="text-slate-500">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+          <div id="insideBar" class="h-full w-0 rounded-full bg-gradient-to-r from-rose-300 via-orange-400 to-emerald-500 transition-all duration-100"></div>
+        </div>
+        <div class="flex justify-between text-[9px] text-amber-800/70 font-medium mt-0.5 px-0.5">
+          <span>生肉餡</span>
+          <span class="text-emerald-600 font-bold">85%以上熟透</span>
+        </div>
+      </div>
+
+      <!-- 水分值 -->
+      <div class="bg-white/80 rounded-2xl p-2 border border-amber-200 shadow-inner">
+        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+          <span class="text-amber-900">💧 麵粉水量</span>
+          <span id="waterLabel" class="text-sky-600">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+          <div id="waterBar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-300 to-blue-500 transition-all duration-100"></div>
+        </div>
+        <div class="flex justify-between text-[9px] text-amber-800/70 font-medium mt-0.5 px-0.5">
+          <span>乾鍋</span>
+          <span>收汁</span>
+          <span>淹沒鍋底</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 平底鍋畫布區 -->
+    <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-gradient-to-b from-amber-50 to-orange-100 rounded-2xl border-2 border-amber-300 overflow-hidden shadow-inner">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 火候提示角標 -->
+      <div class="absolute top-2 left-2 steam-badge px-2.5 py-1 rounded-full border border-amber-300 shadow-sm flex items-center gap-1.5 text-xs font-bold">
+        <span id="heatIcon">🔥</span>
+        <span id="heatText">中火</span>
+      </div>
+
+      <!-- 底部色澤即時透視小鏡子 -->
+      <div id="peekWidget" class="hidden absolute top-2 right-2 steam-badge p-1.5 rounded-2xl border-2 border-amber-300/90 shadow-md flex flex-col items-center gap-0.5 pointer-events-none">
+        <span class="text-[9px] font-black text-amber-800 tracking-wide">🔍 底部透視</span>
+        <canvas id="peekCanvas" class="w-16 h-12 rounded-xl bg-white/80 border border-amber-200"></canvas>
+      </div>
+
+      <!-- 鍋蓋狀態提示 -->
+      <div id="lidStatus" class="hidden absolute bottom-2 right-2 steam-badge px-2.5 py-1 rounded-full border border-sky-300 text-sky-800 shadow-sm text-xs font-bold">
+        ♨️ 燜煮中...
+      </div>
+
+      <!-- 浮動提示訊息 (取代 alert) -->
+      <div id="toastMsg" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-3 left-1/2 -translate-x-1/2 bg-stone-900/85 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+      </div>
+    </div>
+
+    <!-- 火候控制區 -->
+    <div class="flex items-center justify-between bg-stone-800/90 text-white rounded-2xl px-3 py-2 shadow-md">
+      <span class="text-xs sm:text-sm font-bold flex items-center gap-1">🔥 火候控制</span>
+      <div class="flex gap-1.5 sm:gap-2">
+        <button data-heat="1" class="heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-700 text-stone-200 border border-stone-600 transition">小火</button>
+        <button data-heat="2" class="heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-orange-500 text-white border border-orange-300 shadow-inner transition">中火</button>
+        <button data-heat="3" class="heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-700 text-stone-200 border border-stone-600 transition">大火</button>
+      </div>
+    </div>
+
+    <!-- 6 步驟操作按鈕列 -->
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <button id="btnOil" class="btn-game step-active flex flex-col items-center justify-center p-2 rounded-2xl bg-amber-400 text-amber-950 border-2 border-amber-600 font-bold text-xs">
+        <span class="text-xl mb-0.5">🫗</span>
+        <span>1. 倒油</span>
+      </button>
+      <button id="btnPlace" disabled class="btn-game flex flex-col items-center justify-center p-2 rounded-2xl bg-orange-100 text-orange-950 border-2 border-orange-300 font-bold text-xs">
+        <span class="text-xl mb-0.5">🥟</span>
+        <span>2. 放鍋貼</span>
+      </button>
+      <button id="btnWater" disabled class="btn-game flex flex-col items-center justify-center p-2 rounded-2xl bg-sky-200 text-sky-950 border-2 border-sky-400 font-bold text-xs">
+        <span class="text-xl mb-0.5">🥣</span>
+        <span>3. 麵粉水</span>
+      </button>
+      <button id="btnLid" disabled class="btn-game flex flex-col items-center justify-center p-2 rounded-2xl bg-slate-200 text-slate-900 border-2 border-slate-400 font-bold text-xs">
+        <span class="text-xl mb-0.5">🍳</span>
+        <span>4. 蓋鍋蓋</span>
+      </button>
+      <button id="btnOpen" disabled class="btn-game flex flex-col items-center justify-center p-2 rounded-2xl bg-teal-200 text-teal-950 border-2 border-teal-400 font-bold text-xs">
+        <span class="text-xl mb-0.5">♨️</span>
+        <span>5. 開蓋收汁</span>
+      </button>
+      <button id="btnServe" disabled class="btn-game flex flex-col items-center justify-center p-2 rounded-2xl bg-rose-500 text-white border-2 border-rose-700 font-bold text-xs">
+        <span class="text-xl mb-0.5">🍽️</span>
+        <span>6. 起鍋</span>
+      </button>
+    </div>
+
+    <!-- 快捷提示 -->
+    <div class="text-center text-[11px] text-amber-800/80 font-medium">
+      💡 小撇步：蓋鍋蓋能快速把內餡蒸熟；開蓋收汁後調「小火」或「中火」，等底部進入<span class="text-amber-600 font-bold">金黃酥脆區</span>再起鍋！
+    </div>
+  </main>
+
+  <!-- 結算彈窗 Modal -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="pop-in w-full max-w-md wood-panel rounded-3xl p-5 flex flex-col items-center text-center gap-3 relative">
+      <div id="resultStars" class="text-4xl tracking-widest drop-shadow-sm">⭐⭐⭐</div>
+      <h2 id="resultTitle" class="text-2xl font-black text-amber-950">完美冰花鍋貼！</h2>
+      <div class="bg-white/90 rounded-2xl p-3 w-full border-2 border-amber-200 shadow-inner">
+        <canvas id="resultCanvas" class="w-full h-40 mx-auto rounded-xl"></canvas>
+        <p class="text-[11px] text-amber-800/80 mt-1 font-bold">▲ 翻面特寫：金黃冰花鍋貼＆醬油辣油小碟</p>
+      </div>
+      <div class="flex items-center justify-center gap-4 w-full bg-amber-100 rounded-2xl py-2 px-4 border border-amber-300">
+        <div>
+          <div class="text-[10px] font-bold text-amber-700">總分</div>
+          <div id="resultScore" class="text-2xl font-black text-orange-600">98</div>
+        </div>
+        <div class="h-8 w-px bg-amber-300"></div>
+        <div>
+          <div class="text-[10px] font-bold text-amber-700">底部熟度</div>
+          <div id="resultCrisp" class="text-sm font-black text-amber-900">完美金黃</div>
+        </div>
+        <div class="h-8 w-px bg-amber-300"></div>
+        <div>
+          <div class="text-[10px] font-bold text-amber-700">內餡</div>
+          <div id="resultInside" class="text-sm font-black text-emerald-700">熟透多汁</div>
+        </div>
+      </div>
+      <p id="resultComment" class="text-sm font-bold text-amber-900 px-2 leading-relaxed">
+        完美的冰花脆皮！早餐店老闆想挖角你了！
+      </p>
+      <button id="restartBtn" class="btn-game w-full py-3 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-600 text-white font-black text-base border-2 border-orange-700 shadow-lg">
+        🔄 再煎一鍋
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 音效合成引擎 (Web Audio API，無外部音檔依賴)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      sizzleNode: null,
+      sizzleGain: null,
+      sizzleFilter: null,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.sizzleGain && this.ctx) {
+          this.sizzleGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, this.ctx.currentTime, 0.05);
+        }
+        return this.muted;
+      },
+
+      startSizzle() {
+        this.init();
+        if (!this.ctx || this.sizzleNode) return;
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.sizzleNode = this.ctx.createBufferSource();
+        this.sizzleNode.buffer = buffer;
+        this.sizzleNode.loop = true;
+
+        this.sizzleFilter = this.ctx.createBiquadFilter();
+        this.sizzleFilter.type = 'bandpass';
+        this.sizzleFilter.frequency.value = 3200;
+        this.sizzleFilter.Q.value = 1.2;
+
+        this.sizzleGain = this.ctx.createGain();
+        this.sizzleGain.gain.value = 0;
+
+        this.sizzleNode.connect(this.sizzleFilter);
+        this.sizzleFilter.connect(this.sizzleGain);
+        this.sizzleGain.connect(this.ctx.destination);
+        this.sizzleNode.start();
+      },
+
+      updateSizzle(intensity) {
+        if (!this.ctx || !this.sizzleGain || !this.sizzleFilter) return;
+        const targetGain = this.muted ? 0 : Math.min(0.14, intensity * 0.12);
+        const targetFreq = 1800 + intensity * 2600;
+        this.sizzleGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.1);
+        this.sizzleFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.1);
+      },
+
+      playTone(freq, type, duration, vol = 0.12) {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      },
+
+      playOil() {
+        this.playTone(420, 'sine', 0.12, 0.08);
+        setTimeout(() => this.playTone(540, 'triangle', 0.16, 0.06), 60);
+      },
+
+      playPlace() {
+        this.playTone(220, 'triangle', 0.09, 0.15);
+        setTimeout(() => this.playTone(300, 'sine', 0.06, 0.08), 35);
+      },
+
+      playPourWater() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            this.playTone(350 + i * 70 + Math.random() * 60, 'sine', 0.1, 0.07);
+          }, i * 65);
+        }
+      },
+
+      playLid() {
+        this.playTone(520, 'sine', 0.08, 0.07);
+        setTimeout(() => this.playTone(280, 'triangle', 0.14, 0.09), 35);
+      },
+
+      playBubblePop() {
+        this.playTone(680 + Math.random() * 240, 'sine', 0.045, 0.028);
+      },
+
+      playGoldenChime() {
+        const notes = [783.99, 1046.5, 1318.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'sine', 0.45, 0.09), idx * 90);
+        });
+      },
+
+      playPeek() {
+        this.playTone(460, 'sine', 0.07, 0.06);
+        setTimeout(() => this.playTone(620, 'triangle', 0.09, 0.05), 40);
+      },
+
+      playSpatulaSlide() {
+        this.playTone(900, 'triangle', 0.08, 0.03);
+        setTimeout(() => this.playTone(1350, 'sine', 0.06, 0.025), 30);
+      },
+
+      playPlateTap() {
+        this.playTone(340, 'sine', 0.09, 0.09);
+        setTimeout(() => this.playTone(520, 'triangle', 0.05, 0.04), 25);
+      },
+
+      playSuccess() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.3, 0.12), idx * 110);
+        });
+      },
+
+      playFail() {
+        const notes = [280, 240, 190];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'sawtooth', 0.25, 0.07), idx * 150);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 2. 遊戲狀態管理
+    // =========================================================================
+    const MAX_DUMPLINGS = 8;
+    const state = {
+      step: 1, // 1:倒油, 2:放鍋貼, 3:倒麵粉水, 4:蓋鍋蓋, 5:開蓋收汁, 6:起鍋
+      heat: 2, // 1:小火, 2:中火, 3:大火
+      oilAmount: 0, // 0 ~ 1
+      oilSpread: 0, // 油膜擴散動畫
+      dumplings: [], // { rx, ry, angle, crisp, inside, dropAnim, peekAnim }
+      water: 0, // 0 ~ 100
+      lidClosed: false,
+      lidAnim: 0, // 0:開, 1:關
+      finished: false,
+      plating: false,
+      platingProgress: 0,
+      platingIndex: 0,
+      platingPhase: 0, // 0~1 單顆翻面進度
+      platedCount: 0,
+      platedBounce: [],
+      goldenChimed: false,
+      particles: [], // 油花、泡泡、蒸氣、星芒
+      condensation: [], // 鍋蓋冷凝水珠
+      time: 0
+    };
+
+    // 鍋貼排盤相對座標 (以平底鍋中心為原點，半徑比例)
+    const DUMPLING_SLOTS = [
+      { rx: -0.45, ry: -0.26, angle: -0.2 },
+      { rx: -0.15, ry: -0.34, angle: -0.05 },
+      { rx:  0.15, ry: -0.34, angle:  0.05 },
+      { rx:  0.45, ry: -0.26, angle:  0.2 },
+      { rx: -0.45, ry:  0.22, angle:  0.2 },
+      { rx: -0.15, ry:  0.30, angle:  0.05 },
+      { rx:  0.15, ry:  0.30, angle: -0.05 },
+      { rx:  0.45, ry:  0.22, angle: -0.2 }
+    ];
+
+    // DOM 元素
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const btnOil = document.getElementById('btnOil');
+    const btnPlace = document.getElementById('btnPlace');
+    const btnWater = document.getElementById('btnWater');
+    const btnLid = document.getElementById('btnLid');
+    const btnOpen = document.getElementById('btnOpen');
+    const btnServe = document.getElementById('btnServe');
+    const stepBadge = document.getElementById('stepBadge');
+    const guideText = document.getElementById('guideText');
+    const countBadge = document.getElementById('countBadge');
+    const crispBar = document.getElementById('crispBar');
+    const crispLabel = document.getElementById('crispLabel');
+    const insideBar = document.getElementById('insideBar');
+    const insideLabel = document.getElementById('insideLabel');
+    const waterBar = document.getElementById('waterBar');
+    const waterLabel = document.getElementById('waterLabel');
+    const lidStatus = document.getElementById('lidStatus');
+    const peekWidget = document.getElementById('peekWidget');
+    const peekCanvas = document.getElementById('peekCanvas');
+    const toastMsg = document.getElementById('toastMsg');
+    const heatIcon = document.getElementById('heatIcon');
+    const heatText = document.getElementById('heatText');
+    const resultModal = document.getElementById('resultModal');
+    const restartBtn = document.getElementById('restartBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
+    const muteText = document.getElementById('muteText');
+
+    // =========================================================================
+    // 3. Canvas 響應式尺寸設定
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================================
+    // 4. 輔助函數：提示與顏色計算
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastMsg.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // 根據 crisp (0~100+) 計算鍋貼底部顏色
+    function getCrispColor(crisp) {
+      if (crisp < 25) {
+        return lerpColor([248, 240, 218], [242, 218, 155], crisp / 25);
+      } else if (crisp < 55) {
+        return lerpColor([242, 218, 155], [234, 168, 52], (crisp - 25) / 30);
+      } else if (crisp < 80) {
+        return lerpColor([234, 168, 52], [198, 108, 22], (crisp - 55) / 25);
+      } else {
+        const t = Math.min(1, (crisp - 80) / 20);
+        return lerpColor([198, 108, 22], [38, 26, 22], t);
+      }
+    }
+
+    function lerpColor(c1, c2, t) {
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function getCrispStatus(avg) {
+      if (avg < 25) return { label: '生白', color: 'text-slate-500' };
+      if (avg < 55) return { label: '微熟偏淡', color: 'text-amber-600' };
+      if (avg < 80) return { label: '完美金黃！', color: 'text-orange-600 font-black' };
+      if (avg < 92) return { label: '快焦了！', color: 'text-rose-600 font-black' };
+      return { label: '焦黑炭化', color: 'text-stone-900 font-black' };
+    }
+
+    function updateStepUI() {
+      const btns = [btnOil, btnPlace, btnWater, btnLid, btnOpen, btnServe];
+      btns.forEach(b => b.classList.remove('step-active'));
+
+      btnOil.disabled = state.step !== 1;
+      btnPlace.disabled = state.step !== 2;
+      btnWater.disabled = state.step !== 3;
+      btnLid.disabled = state.step !== 4;
+      btnOpen.disabled = state.step !== 5;
+      btnServe.disabled = state.step < 5 || state.finished;
+
+      countBadge.classList.toggle('hidden', state.step !== 2);
+      countBadge.textContent = `${state.dumplings.length} / ${MAX_DUMPLINGS} 顆`;
+      peekWidget.classList.toggle('hidden', state.dumplings.length === 0);
+
+      if (state.step === 1) {
+        stepBadge.textContent = '步驟 1/6';
+        guideText.textContent = '點擊「倒油」熱鍋，讓油均勻鋪滿鍋底！';
+        btnOil.classList.add('step-active');
+      } else if (state.step === 2) {
+        stepBadge.textContent = '步驟 2/6';
+        guideText.textContent = '點擊鍋內或「放鍋貼」，依序擺滿 8 顆鍋貼！';
+        btnPlace.classList.add('step-active');
+      } else if (state.step === 3) {
+        stepBadge.textContent = '步驟 3/6';
+        guideText.textContent = '倒入「麵粉水」，準備形成酥脆冰花底！';
+        btnWater.classList.add('step-active');
+      } else if (state.step === 4) {
+        stepBadge.textContent = '步驟 4/6';
+        guideText.textContent = '快「蓋鍋蓋」燜煮，讓水蒸氣把內餡蒸熟！';
+        btnLid.classList.add('step-active');
+      } else if (state.step === 5) {
+        stepBadge.textContent = '步驟 5/6';
+        guideText.textContent = '等水分蒸發差不多時，點擊「開蓋收汁」！';
+        btnOpen.classList.add('step-active');
+      } else if (state.step === 6) {
+        stepBadge.textContent = '步驟 6/6';
+        guideText.textContent = '盯緊「底部冰花熟度」，金黃色時立刻「起鍋」！';
+        btnServe.classList.add('step-active');
+      }
+    }
+
+    // =========================================================================
+    // 5. 操作事件綁定
+    // =========================================================================
+    btnOil.addEventListener('click', () => {
+      if (state.step !== 1) return;
+      SoundFX.startSizzle();
+      SoundFX.playOil();
+      state.oilAmount = 1;
+      state.step = 2;
+      showToast('🫗 油已均勻鋪滿鍋底，開始擺放鍋貼！');
+      updateStepUI();
+    });
+
+    function addDumpling() {
+      if (state.step !== 2 || state.dumplings.length >= MAX_DUMPLINGS) return;
+      const slot = DUMPLING_SLOTS[state.dumplings.length];
+      state.dumplings.push({
+        rx: slot.rx,
+        ry: slot.ry,
+        angle: slot.angle,
+        crisp: 0,
+        inside: 0,
+        dropAnim: 1,
+        peekAnim: 0
+      });
+      SoundFX.playPlace();
+      if (state.dumplings.length >= MAX_DUMPLINGS) {
+        state.step = 3;
+        showToast('🥟 擺盤完成！接著加入麵粉水！');
+      }
+      updateStepUI();
+    }
+
+    btnPlace.addEventListener('click', addDumpling);
+    canvas.addEventListener('click', (e) => {
+      if (state.step === 2) {
+        addDumpling();
+        return;
+      }
+      // 放好鍋貼後，點擊鍋貼可以「掀起一角偷看底部」
+      if (state.dumplings.length > 0 && !state.lidClosed && !state.finished) {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const cx = rect.width / 2;
+        const cy = rect.height / 2 + 6;
+        const panR = Math.min(rect.width * 0.39, rect.height * 0.43);
+
+        let nearest = null;
+        let minDist = panR * 0.28;
+        state.dumplings.forEach(d => {
+          const dx = cx + d.rx * panR - mx;
+          const dy = cy + d.ry * panR - my;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = d;
+          }
+        });
+        if (nearest) {
+          nearest.peekAnim = 1;
+          SoundFX.playPeek();
+          showToast(`👀 偷看底部：目前是「${getCrispStatus(nearest.crisp).label}」`);
+        }
+      }
+    });
+
+    btnWater.addEventListener('click', () => {
+      if (state.step !== 3) return;
+      SoundFX.playPourWater();
+      state.water = 100;
+      state.step = 4;
+      showToast('🥣 麵粉水已倒入！快蓋上鍋蓋燜煮！');
+      updateStepUI();
+    });
+
+    btnLid.addEventListener('click', () => {
+      if (state.step !== 4) return;
+      SoundFX.playLid();
+      state.lidClosed = true;
+      state.step = 5;
+      lidStatus.classList.remove('hidden');
+      // 產生鍋蓋上的可愛冷凝水珠
+      state.condensation = Array.from({ length: 18 }, () => ({
+        rx: (Math.random() - 0.5) * 1.4,
+        ry: (Math.random() - 0.5) * 1.4,
+        r: 2 + Math.random() * 4.5,
+        speed: 0.02 + Math.random() * 0.03
+      }));
+      showToast('♨️ 開始燜煮！留意水分與內餡熟度');
+      updateStepUI();
+    });
+
+    btnOpen.addEventListener('click', () => {
+      if (state.step !== 5) return;
+      SoundFX.playLid();
+      state.lidClosed = false;
+      state.step = 6;
+      lidStatus.classList.add('hidden');
+      showToast('✨ 開蓋收汁！底部變金黃立刻起鍋！');
+      updateStepUI();
+    });
+
+    btnServe.addEventListener('click', () => {
+      if (state.step < 5 || state.finished || state.plating) return;
+      startPlatingAnimation();
+    });
+
+    document.querySelectorAll('.heat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const level = Number(btn.dataset.heat);
+        state.heat = level;
+        document.querySelectorAll('.heat-btn').forEach(b => {
+          b.className = 'heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-700 text-stone-200 border border-stone-600 transition';
+        });
+        if (level === 1) {
+          btn.className = 'heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-white border border-emerald-300 shadow-inner transition';
+          heatIcon.textContent = '🟢';
+          heatText.textContent = '小火慢煎';
+        } else if (level === 2) {
+          btn.className = 'heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-orange-500 text-white border border-orange-300 shadow-inner transition';
+          heatIcon.textContent = '🔥';
+          heatText.textContent = '中火適中';
+        } else {
+          btn.className = 'heat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white border border-red-300 shadow-inner transition';
+          heatIcon.textContent = '🔥🔥';
+          heatText.textContent = '大火猛衝';
+        }
+      });
+    });
+
+    muteBtn.addEventListener('click', () => {
+      const muted = SoundFX.toggleMute();
+      muteIcon.textContent = muted ? '🔇' : '🔊';
+      muteText.textContent = muted ? '已靜音' : '音效開';
+    });
+
+    restartBtn.addEventListener('click', () => {
+      resultModal.classList.add('hidden');
+      resetGame();
+    });
+
+    // =========================================================================
+    // 6. 起鍋翻面擺盤動畫與結算評分展示
+    // =========================================================================
+    function startPlatingAnimation() {
+      state.plating = true;
+      state.lidClosed = false;
+      state.lidAnim = 0;
+      state.platingProgress = 0;
+      state.platingIndex = 0;
+      state.platingPhase = 0;
+      state.platedCount = 0;
+      state.platedBounce = new Array(state.dumplings.length).fill(0);
+      lidStatus.classList.add('hidden');
+      peekWidget.classList.add('hidden');
+      btnServe.disabled = true;
+      btnOpen.disabled = true;
+      SoundFX.updateSizzle(0);
+      SoundFX.playSpatulaSlide();
+      guideText.textContent = '✨ 正在用鍋鏟將鍋貼翻面擺盤，欣賞金黃冰花底部吧！';
+      showToast('🍳 鍋鏟出動！翻面起鍋中...');
+    }
+
+    function finishGame() {
+      state.finished = true;
+      state.plating = false;
+      SoundFX.updateSizzle(0);
+
+      const count = state.dumplings.length || 1;
+      const avgCrisp = state.dumplings.reduce((s, d) => s + d.crisp, 0) / count;
+      const avgInside = state.dumplings.reduce((s, d) => s + d.inside, 0) / count;
+
+      let stars = '⭐';
+      let title = '還差一點點！';
+      let comment = '繼續調整火候，下一鍋一定更酥脆！';
+      let score = 40;
+      let passed = false;
+
+      if (avgCrisp >= 55 && avgCrisp <= 80 && avgInside >= 85) {
+        stars = '⭐⭐⭐';
+        title = '完美冰花鍋貼！';
+        comment = '完美的冰花脆皮！內餡多汁熟透，早餐店老闆想挖角你了！';
+        // 越接近 67.5 分越高
+        const diff = Math.abs(avgCrisp - 67.5);
+        score = Math.round(100 - diff * 0.8);
+        passed = true;
+      } else if (avgCrisp > 80 && avgCrisp <= 92) {
+        stars = '⭐⭐';
+        title = '微焦香脆鍋貼';
+        comment = '稍微煎太久囉，邊緣有點苦味，不過冰花還是挺香的！';
+        score = 72;
+      } else if (avgCrisp > 92) {
+        stars = '⭐';
+        title = '焦黑炭烤鍋貼...';
+        comment = '焦掉啦，變成黑炭鍋貼！記得收汁後轉小火，並早點起鍋！';
+        score = 25;
+      } else if (avgInside < 85 && avgCrisp >= 55) {
+        stars = '⭐⭐';
+        title = '外酥內生...';
+        comment = '底部雖然金黃，但內餡還沒熟透！記得蓋鍋蓋多燜煮一下！';
+        score = 62;
+      } else {
+        stars = '⭐';
+        title = '白白軟軟的鍋貼';
+        comment = '底部還沒熟透，吃起來粉粉的，再多煎一會兒讓冰花上色吧！';
+        score = 45;
+      }
+
+      if (passed) SoundFX.playSuccess();
+      else SoundFX.playFail();
+
+      document.getElementById('resultStars').textContent = stars;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultScore').textContent = score;
+      document.getElementById('resultCrisp').textContent = getCrispStatus(avgCrisp).label;
+      document.getElementById('resultInside').textContent = avgInside >= 85 ? '熟透多汁' : '未熟透';
+      document.getElementById('resultComment').textContent = comment;
+
+      resultModal.classList.remove('hidden');
+      drawResultDumplings();
+    }
+
+    function drawResultDumplings() {
+      const rCanvas = document.getElementById('resultCanvas');
+      const rCtx = rCanvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = rCanvas.getBoundingClientRect();
+      rCanvas.width = rect.width * dpr;
+      rCanvas.height = rect.height * dpr;
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 暖心木桌底色
+      rCtx.fillStyle = '#FDF6E9';
+      rCtx.fillRect(0, 0, rect.width, rect.height);
+
+      // 陶瓷大盤子
+      const plateCx = rect.width * 0.43;
+      const plateCy = rect.height * 0.5;
+      const plateRx = rect.width * 0.37;
+      const plateRy = rect.height * 0.42;
+
+      rCtx.fillStyle = 'rgba(139, 90, 43, 0.12)';
+      rCtx.beginPath();
+      rCtx.ellipse(plateCx, plateCy + 4, plateRx, plateRy, 0, 0, Math.PI * 2);
+      rCtx.fill();
+
+      rCtx.fillStyle = '#FFFFFF';
+      rCtx.strokeStyle = '#E5D3B3';
+      rCtx.lineWidth = 4;
+      rCtx.beginPath();
+      rCtx.ellipse(plateCx, plateCy, plateRx, plateRy, 0, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.stroke();
+
+      // 繪製翻面後的鍋貼底部
+      const cols = 4;
+      const rows = 2;
+      const cellW = (plateRx * 1.62) / cols;
+      const cellH = (plateRy * 1.25) / rows;
+      const startX = plateCx - plateRx * 0.81 + cellW / 2;
+      const startY = plateCy - plateRy * 0.62 + cellH / 2;
+
+      state.dumplings.forEach((d, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = startX + col * cellW;
+        const y = startY + row * cellH;
+
+        rCtx.save();
+        rCtx.translate(x, y);
+        // 冰花薄脆裙邊
+        if (d.crisp >= 38) {
+          rCtx.fillStyle = getCrispColor(Math.min(100, d.crisp + 8));
+          rCtx.globalAlpha = 0.78;
+          rCtx.beginPath();
+          rCtx.ellipse(0, 0, cellW * 0.5, cellH * 0.4, 0, 0, Math.PI * 2);
+          rCtx.fill();
+          rCtx.globalAlpha = 1;
+        }
+        // 鍋貼底部焦脆面
+        rCtx.fillStyle = getCrispColor(d.crisp);
+        rCtx.strokeStyle = 'rgba(80,40,10,0.35)';
+        rCtx.lineWidth = 1.5;
+        rCtx.beginPath();
+        rCtx.roundRect(-cellW * 0.36, -cellH * 0.25, cellW * 0.72, cellH * 0.5, 10);
+        rCtx.fill();
+        rCtx.stroke();
+
+        // 酥脆紋理點點
+        if (d.crisp >= 50) {
+          rCtx.fillStyle = 'rgba(255,245,200,0.4)';
+          for (let i = -2; i <= 2; i++) {
+            rCtx.beginPath();
+            rCtx.arc(i * 5, (i % 2) * 3, 1.6, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+        }
+        rCtx.restore();
+      });
+
+      // 右側可愛沾醬小碟（醬油 + 辣油）
+      const dishX = rect.width * 0.87;
+      const dishY = rect.height * 0.56;
+      const dishR = Math.min(rect.width * 0.095, rect.height * 0.23);
+
+      rCtx.fillStyle = 'rgba(139, 90, 43, 0.14)';
+      rCtx.beginPath();
+      rCtx.arc(dishX, dishY + 3, dishR, 0, Math.PI * 2);
+      rCtx.fill();
+
+      rCtx.fillStyle = '#FFFDF9';
+      rCtx.strokeStyle = '#CBD5E1';
+      rCtx.lineWidth = 2.5;
+      rCtx.beginPath();
+      rCtx.arc(dishX, dishY, dishR, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.stroke();
+
+      // 醬油
+      rCtx.fillStyle = '#4A1F12';
+      rCtx.beginPath();
+      rCtx.arc(dishX, dishY, dishR * 0.72, 0, Math.PI * 2);
+      rCtx.fill();
+
+      // 辣油點綴
+      rCtx.fillStyle = 'rgba(220, 38, 38, 0.82)';
+      rCtx.beginPath();
+      rCtx.arc(dishX - dishR * 0.2, dishY - dishR * 0.15, dishR * 0.22, 0, Math.PI * 2);
+      rCtx.arc(dishX + dishR * 0.22, dishY + dishR * 0.18, dishR * 0.16, 0, Math.PI * 2);
+      rCtx.fill();
+    }
+
+    // 繪製右上角「底部即時透視窗」
+    function drawPeekPreview() {
+      if (state.dumplings.length === 0) return;
+      const pCtx = peekCanvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = peekCanvas.clientWidth || 64;
+      const h = peekCanvas.clientHeight || 48;
+      if (peekCanvas.width !== w * dpr || peekCanvas.height !== h * dpr) {
+        peekCanvas.width = w * dpr;
+        peekCanvas.height = h * dpr;
+      }
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pCtx.clearRect(0, 0, w, h);
+
+      const avgCrisp = state.dumplings.reduce((s, d) => s + d.crisp, 0) / state.dumplings.length;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // 冰花裙邊
+      if (avgCrisp >= 30) {
+        pCtx.fillStyle = getCrispColor(Math.min(100, avgCrisp + 6));
+        pCtx.globalAlpha = 0.65;
+        pCtx.beginPath();
+        pCtx.ellipse(cx, cy, w * 0.44, h * 0.36, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.globalAlpha = 1;
+      }
+
+      // 翻面鍋貼底部
+      pCtx.fillStyle = getCrispColor(avgCrisp);
+      pCtx.strokeStyle = 'rgba(90, 45, 10, 0.45)';
+      pCtx.lineWidth = 1.5;
+      pCtx.beginPath();
+      pCtx.roundRect(cx - w * 0.34, cy - h * 0.24, w * 0.68, h * 0.48, 8);
+      pCtx.fill();
+      pCtx.stroke();
+
+      // 金黃閃耀光點
+      if (avgCrisp >= 55 && avgCrisp <= 80) {
+        pCtx.fillStyle = 'rgba(255, 251, 200, 0.9)';
+        const pulse = 1 + Math.sin(state.time * 8) * 0.3;
+        pCtx.beginPath();
+        pCtx.arc(cx - 10, cy - 4, 2 * pulse, 0, Math.PI * 2);
+        pCtx.arc(cx + 12, cy + 5, 1.8 * pulse, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 7. 遊戲主迴圈 (物理加熱 + Canvas 動畫渲染)
+    // =========================================================================
+    let lastTime = 0;
+
+    function updatePhysics(dt) {
+      state.time += dt;
+      // 鍋貼掉落動畫與掀邊偷看回彈動畫
+      state.dumplings.forEach(d => {
+        if (d.dropAnim > 0) d.dropAnim = Math.max(0, d.dropAnim - dt * 5);
+        if (d.peekAnim > 0) d.peekAnim = Math.max(0, d.peekAnim - dt * 1.15);
+      });
+
+      // 起鍋翻面擺盤動畫更新 (~3 秒完成)
+      if (state.plating) {
+        state.platingProgress = Math.min(1, state.platingProgress + dt * 2.8);
+        for (let i = 0; i < state.platedBounce.length; i++) {
+          if (state.platedBounce[i] > 0) {
+            state.platedBounce[i] = Math.max(0, state.platedBounce[i] - dt * 3.5);
+          }
+        }
+        if (state.platingProgress >= 0.85 && state.platingIndex < state.dumplings.length) {
+          const prevPhase = state.platingPhase;
+          state.platingPhase += dt * 3.0; // 每顆約 0.33 秒
+          if (prevPhase < 0.05) {
+            SoundFX.playSpatulaSlide();
+          }
+          if (state.platingPhase >= 1) {
+            state.platingPhase = 0;
+            state.platedBounce[state.platingIndex] = 1;
+            SoundFX.playPlateTap();
+            // 擺盤完成後冒出一小團蒸氣與金黃星芒
+            const d = state.dumplings[state.platingIndex];
+            for (let k = 0; k < 2; k++) {
+              state.particles.push({
+                type: 'steam',
+                rx: (Math.random() - 0.5) * 0.2,
+                ry: (Math.random() - 0.5) * 0.2,
+                life: 0.9,
+                size: 8 + Math.random() * 8
+              });
+            }
+            if (d && d.crisp >= 55 && d.crisp <= 80) {
+              state.particles.push({
+                type: 'sparkle',
+                rx: (Math.random() - 0.5) * 0.25,
+                ry: (Math.random() - 0.5) * 0.25,
+                life: 1,
+                size: 5 + Math.random() * 3
+              });
+            }
+            state.platingIndex++;
+            state.platedCount = state.platingIndex;
+            if (state.platingIndex >= state.dumplings.length) {
+              setTimeout(() => {
+                if (state.plating && !state.finished) finishGame();
+              }, 550);
+            }
+          }
+        }
+        // 更新蒸氣/星芒粒子
+        state.particles.forEach(p => {
+          p.life -= dt * (p.type === 'steam' ? 0.9 : 1.4);
+          if (p.type === 'steam') p.ry -= dt * 0.22;
+          if (p.type === 'sparkle') p.ry -= dt * 0.14;
+        });
+        state.particles = state.particles.filter(p => p.life > 0);
+        return;
+      }
+
+      // 鍋蓋開關動畫平滑過渡
+      const targetLid = state.lidClosed ? 1 : 0;
+      state.lidAnim += (targetLid - state.lidAnim) * Math.min(1, dt * 8);
+
+      // 油膜擴散
+      if (state.oilAmount > 0 && state.oilSpread < 1) {
+        state.oilSpread = Math.min(1, state.oilSpread + dt * 2.2);
+      }
+
+      const heatMul = state.heat === 1 ? 0.65 : state.heat === 2 ? 1.1 : 1.75;
+
+      // 加熱與水分蒸發邏輯
+      if (state.dumplings.length > 0 && state.oilAmount > 0) {
+        if (state.water > 0) {
+          const evapRate = (state.lidClosed ? 5.2 : 9.5) * heatMul;
+          state.water = Math.max(0, state.water - evapRate * dt);
+        }
+
+        state.dumplings.forEach(d => {
+          // 內餡熟度：蓋鍋蓋時蒸氣會加速熟成
+          const insideRate = (state.lidClosed ? 12.5 : (state.water > 0 ? 7.5 : 3.5)) * heatMul;
+          d.inside = Math.min(100, d.inside + insideRate * dt);
+
+          // 底部酥脆/焦度：有水時上升較慢，乾鍋後加速上色變脆
+          const crispRate = state.water > 8 ? 2.2 * heatMul : 7.8 * heatMul;
+          d.crisp = Math.min(105, d.crisp + crispRate * dt);
+        });
+
+        // 聲音滋滋聲強度
+        SoundFX.updateSizzle(heatMul * (state.water > 0 ? 0.7 : 0.95));
+      } else {
+        SoundFX.updateSizzle(0);
+      }
+
+      // 產生油花、水沸騰泡泡與水蒸氣粒子
+      if (state.oilAmount > 0 && state.dumplings.length > 0 && Math.random() < 0.38 * heatMul) {
+        const angle = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.75;
+        const isBubble = state.water > 5;
+        state.particles.push({
+          type: isBubble ? 'bubble' : 'oil',
+          rx: Math.cos(angle) * r,
+          ry: Math.sin(angle) * r,
+          life: 1,
+          size: 2 + Math.random() * (isBubble ? 5.5 : 2.5)
+        });
+        if (isBubble && Math.random() < 0.12) {
+          SoundFX.playBubblePop();
+        }
+      }
+      if ((state.lidClosed || state.water > 10) && Math.random() < 0.32 * heatMul) {
+        const angle = Math.random() * Math.PI * 2;
+        const r = state.lidClosed ? Math.random() * 0.25 : Math.random() * 0.65;
+        state.particles.push({
+          type: 'steam',
+          rx: Math.cos(angle) * r,
+          ry: Math.sin(angle) * r,
+          life: 1,
+          size: 10 + Math.random() * 14
+        });
+      }
+
+      // 完美金黃區間的療癒星芒粒子
+      const countNow = state.dumplings.length;
+      const avgCrispNow = countNow ? state.dumplings.reduce((s, d) => s + d.crisp, 0) / countNow : 0;
+      if (avgCrispNow >= 55 && avgCrispNow <= 80) {
+        if (!state.goldenChimed) {
+          state.goldenChimed = true;
+          SoundFX.playGoldenChime();
+          showToast('✨ 達成完美金黃！隨時可以起鍋享受啦！');
+        }
+        if (Math.random() < 0.18) {
+          const angle = Math.random() * Math.PI * 2;
+          const r = 0.2 + Math.random() * 0.65;
+          state.particles.push({
+            type: 'sparkle',
+            rx: Math.cos(angle) * r,
+            ry: Math.sin(angle) * r,
+            life: 1,
+            size: 3 + Math.random() * 4
+          });
+        }
+      }
+
+      // 更新粒子
+      state.particles.forEach(p => {
+        p.life -= dt * (p.type === 'steam' ? 0.85 : p.type === 'sparkle' ? 1.4 : 2.3);
+        if (p.type === 'steam') p.ry -= dt * 0.26;
+        if (p.type === 'sparkle') p.ry -= dt * 0.12;
+      });
+      state.particles = state.particles.filter(p => p.life > 0);
+
+      // 更新 HUD 儀表板
+      const count = state.dumplings.length;
+      const avgCrisp = count ? state.dumplings.reduce((s, d) => s + d.crisp, 0) / count : 0;
+      const avgInside = count ? state.dumplings.reduce((s, d) => s + d.inside, 0) / count : 0;
+
+      crispBar.style.width = `${Math.min(100, avgCrisp)}%`;
+      crispBar.style.background = getCrispColor(avgCrisp);
+      const cs = getCrispStatus(avgCrisp);
+      crispLabel.textContent = cs.label;
+      crispLabel.className = cs.color;
+
+      insideBar.style.width = `${Math.min(100, avgInside)}%`;
+      insideLabel.textContent = `${Math.round(avgInside)}%`;
+
+      waterBar.style.width = `${Math.min(100, state.water)}%`;
+      waterLabel.textContent = `${Math.round(state.water)}%`;
+
+      drawPeekPreview();
+    }
+
+    function drawScene() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // 擺盤動畫時，平底鍋向左滑動，右側滑入陶瓷盤
+      const slideT = state.plating ? easeOutCubic(state.platingProgress) : 0;
+      const cx = w / 2 - slideT * (w * 0.21);
+      const cy = h / 2 + 6;
+      const panR = Math.min(w * 0.39, h * 0.43) * (1 - slideT * 0.16);
+
+      // 1. 爐火光暈
+      const flameAlpha = (0.25 + (state.heat * 0.18) + Math.sin(state.time * 12) * 0.05) * (1 - slideT * 0.7);
+      const flameGrad = ctx.createRadialGradient(cx, cy, panR * 0.85, cx, cy, panR * 1.18);
+      flameGrad.addColorStop(0, `rgba(251, 146, 60, ${flameAlpha})`);
+      flameGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = flameGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, panR * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. 平底鍋木質把手
+      ctx.save();
+      ctx.translate(cx + panR * 0.9, cy);
+      // 連接金屬片
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(-4, -10, panR * 0.18, 20);
+      // 溫潤深木柄
+      const woodGrad = ctx.createLinearGradient(0, -14, 0, 14);
+      woodGrad.addColorStop(0, '#A47148');
+      woodGrad.addColorStop(0.5, '#7F4F24');
+      woodGrad.addColorStop(1, '#582F0E');
+      ctx.fillStyle = woodGrad;
+      ctx.strokeStyle = '#3D210A';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(panR * 0.12, -14, panR * 0.56, 28, 12);
+      ctx.fill();
+      ctx.stroke();
+      // 吊掛孔
+      ctx.fillStyle = '#FDF2E1';
+      ctx.beginPath();
+      ctx.arc(panR * 0.58, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 3. 平底鍋外框與鍋底
+      ctx.fillStyle = '#2D2D2D';
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, panR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#3B3B3B';
+      ctx.beginPath();
+      ctx.arc(cx, cy, panR * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      // 4. 油膜（平滑擴散光澤）
+      if (state.oilAmount > 0) {
+        const oilR = panR * 0.87 * state.oilSpread;
+        const oilGrad = ctx.createRadialGradient(cx - panR * 0.2, cy - panR * 0.2, panR * 0.08, cx, cy, oilR);
+        oilGrad.addColorStop(0, 'rgba(254, 240, 138, 0.42)');
+        oilGrad.addColorStop(1, 'rgba(234, 179, 8, 0.16)');
+        ctx.fillStyle = oilGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, oilR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. 麵粉水底層 (乳白色 -> 逐漸變成金黃冰花裙邊)
+      const avgCrisp = state.dumplings.length
+        ? state.dumplings.reduce((s, d) => s + d.crisp, 0) / state.dumplings.length
+        : 0;
+      if (state.water > 0) {
+        ctx.fillStyle = `rgba(255, 252, 240, ${Math.min(0.62, state.water / 130)})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.84, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.step >= 5 && state.dumplings.length > 0 && avgCrisp >= 35) {
+        // 形成冰花脆皮網底
+        ctx.fillStyle = getCrispColor(avgCrisp);
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      // 6. 繪製鍋貼 (起鍋中已擺上盤子的跳過，在盤子上繪製翻面底部)
+      state.dumplings.forEach((d, idx) => {
+        if (state.plating && (idx < state.platedCount || idx === state.platingIndex)) return;
+        const x = cx + d.rx * panR;
+        const y = cy + d.ry * panR - d.dropAnim * 28;
+        const scale = 1 + d.dropAnim * 0.15;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(d.angle);
+        ctx.scale(scale, scale);
+
+        const dw = panR * 0.25;
+        const dh = panR * 0.42;
+
+        // 完美金黃時的柔和發光光環
+        if (d.crisp >= 55 && d.crisp <= 80) {
+          ctx.save();
+          ctx.fillStyle = `rgba(251, 191, 36, ${0.22 + Math.sin(state.time * 6) * 0.08})`;
+          ctx.beginPath();
+          ctx.roundRect(-dw * 0.68, -dh * 0.62, dw * 1.36, dh * 1.24, 18);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 底部露出的金黃冰花邊緣
+        if (d.crisp >= 28) {
+          ctx.fillStyle = getCrispColor(d.crisp);
+          ctx.beginPath();
+          ctx.roundRect(-dw * 0.58, -dh * 0.54, dw * 1.16, dh * 1.08, 14);
+          ctx.fill();
+        }
+
+        // 偷看底部模式：掀起一角展示底部色澤
+        const peekShift = Math.sin(d.peekAnim * Math.PI) * 14;
+        if (peekShift > 0.5) {
+          ctx.fillStyle = getCrispColor(d.crisp);
+          ctx.strokeStyle = 'rgba(80,40,10,0.4)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-dw * 0.48, -dh * 0.48, dw * 0.96, dh * 0.96, 12);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 鍋貼麵皮本體
+        ctx.save();
+        ctx.translate(peekShift * 0.4, -peekShift);
+        ctx.fillStyle = '#FDF6E3';
+        ctx.strokeStyle = '#D4B483';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-dw * 0.48, -dh * 0.48, dw * 0.96, dh * 0.96, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // 鍋貼褶皺線條
+        ctx.strokeStyle = '#C6A36D';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -dh * 0.38);
+        ctx.lineTo(0, dh * 0.38);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      });
+
+      // 7. 粒子特效 (油花 / 沸騰泡泡 / 金色星芒)
+      state.particles.forEach(p => {
+        if (p.type === 'steam') return;
+        const px = cx + p.rx * panR * 0.85;
+        const py = cy + p.ry * panR * 0.85;
+        if (p.type === 'sparkle') {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.fillStyle = `rgba(253, 224, 71, ${p.life})`;
+          const s = p.size * (0.6 + p.life * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.quadraticCurveTo(0, 0, s, 0);
+          ctx.quadraticCurveTo(0, 0, 0, s);
+          ctx.quadraticCurveTo(0, 0, -s, 0);
+          ctx.quadraticCurveTo(0, 0, 0, -s);
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+        ctx.fillStyle = p.type === 'bubble'
+          ? `rgba(255, 255, 255, ${p.life * 0.8})`
+          : `rgba(253, 224, 71, ${p.life * 0.9})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 8. 半透明玻璃鍋蓋（含冷凝水珠）
+      if (state.lidAnim > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = state.lidAnim;
+        ctx.fillStyle = 'rgba(225, 240, 255, 0.34)';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.94, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 冷凝水珠
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        state.condensation.forEach(drop => {
+          const dx = cx + drop.rx * panR * 0.5;
+          const dy = cy + ((drop.ry + state.time * drop.speed) % 1.2 - 0.6) * panR * 0.8;
+          ctx.beginPath();
+          ctx.arc(dx, dy, drop.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 鍋蓋頭把手
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(cx, cy, panR * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 9. 白色水蒸氣
+      state.particles.forEach(p => {
+        if (p.type !== 'steam') return;
+        const px = cx + p.rx * panR * 0.85;
+        const py = cy + p.ry * panR * 0.85;
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.life * 0.42})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 10. 起鍋翻面擺盤動畫層（陶瓷盤 + 沾醬碟 + 翻面鍋貼 + 木柄鍋鏟）
+      if (state.plating) {
+        drawPlatingLayer(w, h, cx, cy, panR, slideT);
+      }
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function drawDumplingBottom(x, y, dw, dh, crisp, scaleY = 1, angle = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(1, Math.max(0.05, scaleY));
+
+      // 冰花薄脆裙邊
+      if (crisp >= 32) {
+        ctx.fillStyle = getCrispColor(Math.min(100, crisp + 8));
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.roundRect(-dw * 0.6, -dh * 0.54, dw * 1.2, dh * 1.08, 12);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 鍋貼底部焦脆面
+      ctx.fillStyle = getCrispColor(crisp);
+      ctx.strokeStyle = 'rgba(80,40,10,0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-dw * 0.48, -dh * 0.48, dw * 0.96, dh * 0.96, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // 酥脆氣孔紋理
+      if (crisp >= 48) {
+        ctx.fillStyle = 'rgba(255,245,200,0.42)';
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.arc(i * (dw * 0.2), (i % 2) * 3, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDumplingTop(x, y, dw, dh, scaleY = 1, angle = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(1, Math.max(0.05, scaleY));
+      ctx.fillStyle = '#FDF6E3';
+      ctx.strokeStyle = '#D4B483';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-dw * 0.48, -dh * 0.48, dw * 0.96, dh * 0.96, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#C6A36D';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -dh * 0.36);
+      ctx.lineTo(0, dh * 0.36);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSpatula(x, y, tiltAngle = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tiltAngle);
+
+      // 不鏽鋼鏟面
+      const bladeGrad = ctx.createLinearGradient(-22, -24, 22, 16);
+      bladeGrad.addColorStop(0, '#F1F5F9');
+      bladeGrad.addColorStop(0.5, '#CBD5E1');
+      bladeGrad.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = bladeGrad;
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-22, -22, 44, 34, [5, 5, 10, 10]);
+      ctx.fill();
+      ctx.stroke();
+
+      // 鏟面透孔
+      ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
+      ctx.fillRect(-12, -12, 6, 16);
+      ctx.fillRect(-3, -12, 6, 16);
+      ctx.fillRect(6, -12, 6, 16);
+
+      // 連接桿
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(-4, 12, 8, 26);
+
+      // 木質手柄
+      const handleGrad = ctx.createLinearGradient(-9, 34, 9, 34);
+      handleGrad.addColorStop(0, '#A47148');
+      handleGrad.addColorStop(0.5, '#7F4F24');
+      handleGrad.addColorStop(1, '#582F0E');
+      ctx.fillStyle = handleGrad;
+      ctx.strokeStyle = '#3D210A';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-8, 34, 16, 48, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawPlatingLayer(w, h, panCx, panCy, panR, slideT) {
+      const plateCx = w + (w * 0.72 - w) * slideT;
+      const plateCy = h * 0.52;
+      const plateRx = Math.min(w * 0.21, 145);
+      const plateRy = Math.min(h * 0.32, 110);
+
+      // 陶瓷大盤子陰影與盤身
+      ctx.save();
+      ctx.fillStyle = 'rgba(120, 72, 32, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(plateCx, plateCy + 6, plateRx, plateRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#E5D3B3';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(plateCx, plateCy, plateRx, plateRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 右下角可愛「醬油 + 辣油」小沾醬碟
+      const dishX = plateCx + plateRx * 0.74;
+      const dishY = plateCy + plateRy * 0.68;
+      const dishR = Math.min(26, plateRx * 0.24);
+      ctx.fillStyle = '#FFFDF9';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(dishX, dishY, dishR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#4A1F12';
+      ctx.beginPath();
+      ctx.arc(dishX, dishY, dishR * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
+      ctx.beginPath();
+      ctx.arc(dishX - 4, dishY - 3, dishR * 0.2, 0, Math.PI * 2);
+      ctx.arc(dishX + 5, dishY + 4, dishR * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 盤面 4x2 擺盤目標座標
+      const cols = 4;
+      const rows = 2;
+      const cellW = (plateRx * 1.48) / cols;
+      const cellH = (plateRy * 1.15) / rows;
+      const startX = plateCx - plateRx * 0.74 + cellW / 2;
+      const startY = plateCy - plateRy * 0.56 + cellH / 2;
+
+      const getPlatePos = (idx) => ({
+        x: startX + (idx % cols) * cellW,
+        y: startY + Math.floor(idx / cols) * cellH
+      });
+
+      // 已擺好的翻面鍋貼（展示金黃底部）
+      for (let i = 0; i < state.platedCount; i++) {
+        const d = state.dumplings[i];
+        const pos = getPlatePos(i);
+        const bounce = Math.sin((state.platedBounce[i] || 0) * Math.PI) * 8;
+        drawDumplingBottom(pos.x, pos.y - bounce, cellW * 0.78, cellH * 0.72, d.crisp, 1, 0);
+      }
+
+      // 正在被鍋鏟鏟起翻面的鍋貼
+      if (state.platingProgress >= 0.85 && state.platingIndex < state.dumplings.length) {
+        const idx = state.platingIndex;
+        const d = state.dumplings[idx];
+        const p = state.platingPhase; // 0 ~ 1
+        const srcX = panCx + d.rx * panR;
+        const srcY = panCy + d.ry * panR;
+        const dst = getPlatePos(idx);
+
+        // 拋物線移動
+        const moveT = easeOutCubic(p);
+        const curX = srcX + (dst.x - srcX) * moveT;
+        const curY = srcY + (dst.y - srcY) * moveT - Math.sin(p * Math.PI) * 46;
+
+        // 鍋鏟在鍋貼下方托著移動
+        drawSpatula(curX, curY + 8, Math.sin(p * Math.PI) * -0.25);
+
+        // 3D 翻面效果：前半段顯示麵皮正面縮扁至0，後半段展開為金黃底部
+        if (p < 0.5) {
+          const sy = 1 - p * 2;
+          drawDumplingTop(curX, curY, cellW * 0.78, cellH * 0.72, sy, d.angle * (1 - p));
+        } else {
+          const sy = (p - 0.5) * 2;
+          drawDumplingBottom(curX, curY, cellW * 0.78, cellH * 0.72, d.crisp, sy, 0);
+        }
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      updatePhysics(dt);
+      drawScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function resetGame() {
+      state.step = 1;
+      state.heat = 2;
+      state.oilAmount = 0;
+      state.oilSpread = 0;
+      state.dumplings = [];
+      state.water = 0;
+      state.lidClosed = false;
+      state.lidAnim = 0;
+      state.finished = false;
+      state.plating = false;
+      state.platingProgress = 0;
+      state.platingIndex = 0;
+      state.platingPhase = 0;
+      state.platedCount = 0;
+      state.platedBounce = [];
+      state.goldenChimed = false;
+      state.particles = [];
+      state.condensation = [];
+      lidStatus.classList.add('hidden');
+      peekWidget.classList.add('hidden');
+      updateStepUI();
+      SoundFX.updateSizzle(0);
+    }
+
+    // 啟動遊戲
+    window.onload = function () {
+      resizeCanvas();
+      updateStepUI();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
