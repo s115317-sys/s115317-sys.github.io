@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>完美煎鍋貼大挑戰｜療癒系中式廚房小遊戲</title>
+  <style>
+    :root {
+      --bg-cream: #fbf5ea;
+      --bg-warm: #f2e4cf;
+      --wood-dark: #6e472b;
+      --wood-mid: #9c6b43;
+      --wood-light: #d7b48a;
+      --pan-dark: #2f2c2a;
+      --pan-rim: #4b4642;
+      --accent-gold: #e09124;
+      --accent-amber: #c96f16;
+      --accent-red: #c94a38;
+      --accent-green: #5b8c5a;
+      --text-main: #3e2b1d;
+      --text-sub: #7a5c45;
+      --card-bg: rgba(255, 251, 244, 0.92);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #fff9ee 0%, var(--bg-cream) 55%, var(--bg-warm) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* ========== 4秒中式現代廚房開場動畫 ========== */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #2c2017;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-scene {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 62%;
+      animation: kenBurns 4.6s ease-out forwards;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.12); }
+    }
+    .sun-beam {
+      position: absolute;
+      top: -10%;
+      left: 12%;
+      width: 48%;
+      height: 125%;
+      background: linear-gradient(125deg, rgba(255, 242, 200, 0.28) 0%, rgba(255, 232, 175, 0.08) 55%, transparent 80%);
+      transform: skewX(-18deg);
+      pointer-events: none;
+      animation: beamPulse 3s ease-in-out infinite alternate;
+    }
+    @keyframes beamPulse {
+      0% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .intro-ui {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 24px 32px;
+      border-radius: 24px;
+      background: rgba(54, 34, 19, 0.48);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 235, 198, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      max-width: 90%;
+      animation: fadeUpTitle 1s ease 0.5s both;
+    }
+    @keyframes fadeUpTitle {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .intro-title {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 44px);
+      letter-spacing: 0.08em;
+      color: #fff6e5;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .intro-sub {
+      margin: 10px 0 20px;
+      font-size: clamp(14px, 3vw, 17px);
+      color: #f6dec0;
+      letter-spacing: 0.05em;
+    }
+    .intro-progress-wrap {
+      width: 240px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      margin: 0 auto 18px;
+      overflow: hidden;
+    }
+    .intro-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffd166, #f79d1e);
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+    .btn-skip-intro {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 238, 205, 0.65);
+      background: rgba(45, 28, 16, 0.65);
+      color: #fff4df;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-skip-intro:hover { background: rgba(80, 49, 27, 0.85); transform: scale(1.04); }
+    .btn-start-intro {
+      display: none;
+      padding: 12px 32px;
+      border: none;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #ffb347 0%, #e07b18 100%);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(224, 123, 24, 0.45);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-start-intro.visible { display: inline-block; animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+    .btn-start-intro:hover { transform: translateY(-2px) scale(1.04); }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ========== 頁首與儀表板 ========== */
+    header {
+      width: 100%;
+      max-width: 820px;
+      padding: 12px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(18px, 4vw, 22px);
+      color: var(--wood-dark);
+      letter-spacing: 0.04em;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .chip-btn {
+      border: 1.5px solid #dec7ab;
+      background: #fff9ef;
+      color: var(--wood-dark);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip-btn:hover { background: #f5e6cf; transform: translateY(-1px); }
+
+    /* 三大動態指標儀表板 */
+    .metrics-panel {
+      width: calc(100% - 24px);
+      max-width: 800px;
+      background: var(--card-bg);
+      border: 1.5px solid #e6d2b5;
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 20px rgba(110, 71, 43, 0.08);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .metrics-panel { grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; }
+    }
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--wood-dark);
+    }
+    .metric-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: #f0e1c9;
+      color: var(--text-main);
+    }
+    .metric-track {
+      position: relative;
+      height: 12px;
+      background: #eadbc5;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #d9c3a3;
+    }
+    .metric-target-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(255, 209, 102, 0.38);
+      border-left: 1.5px dashed #b97512;
+      border-right: 1.5px dashed #b97512;
+      z-index: 1;
+    }
+    .metric-fill {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.12s linear, background 0.25s ease;
+    }
+
+    /* 提示訊息列 */
+    .status-banner {
+      margin: 10px 12px 6px;
+      padding: 7px 16px;
+      background: #fff7e6;
+      border: 1.5px dashed #dcb47b;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--wood-dark);
+      text-align: center;
+      max-width: 780px;
+    }
+
+    /* ========== 遊戲主舞台 ========== */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px 16px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* 平底鍋區 */
+    .pan-area {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, opacity 0.4s ease;
+    }
+    .pan-area.shaking {
+      animation: panShake 0.48s ease-in-out;
+    }
+    @keyframes panShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, -3px) rotate(-2.5deg); }
+      45% { transform: translate(9px, 2px) rotate(2.5deg); }
+      70% { transform: translate(-5px, 1px) rotate(-1.5deg); }
+    }
+    /* 爐火光暈 */
+    .burner-glow {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 130, 30, 0.55) 0%, rgba(255, 90, 20, 0.2) 55%, transparent 75%);
+      filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.35s, transform 0.35s;
+      pointer-events: none;
+    }
+    .burner-glow.heat-1 { opacity: 0.45; transform: scale(0.95); }
+    .burner-glow.heat-2 { opacity: 0.78; transform: scale(1.04); }
+    .burner-glow.heat-3 { opacity: 1; transform: scale(1.13); animation: fireFlicker 0.28s infinite alternate; }
+    @keyframes fireFlicker {
+      from { transform: scale(1.1); }
+      to { transform: scale(1.16); }
+    }
+
+    /* 鍋柄 */
+    .pan-handle {
+      position: absolute;
+      bottom: -36px;
+      width: 44px;
+      height: 76px;
+      border-radius: 12px 12px 20px 20px;
+      background: linear-gradient(90deg, #5e3b22, #8c5a35 45%, #4f311b);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.28);
+      z-index: 1;
+    }
+    .pan-body {
+      position: relative;
+      width: 276px;
+      height: 276px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, #47433f 0%, #2c2927 72%, #1d1b19 100%);
+      border: 11px solid #59534e;
+      box-shadow:
+        inset 0 12px 28px rgba(0, 0, 0, 0.65),
+        inset 0 -8px 16px rgba(255, 255, 255, 0.08),
+        0 18px 34px rgba(62, 43, 29, 0.28);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* 油光 */
+    .oil-layer {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, rgba(255, 224, 118, 0.42), rgba(240, 185, 65, 0.22) 60%, transparent 80%);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none;
+    }
+    .oil-layer.active { opacity: 1; transform: scale(1); }
+
+    /* 麵粉水與冰花層 */
+    .flour-water-layer {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.4s ease, background 0.3s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+    /* 冰花網格 SVG 疊層 */
+    .lace-skirt-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.3s ease;
+    }
+
+    /* 鍋貼元素（在鍋中） */
+    .pan-dumpling {
+      position: absolute;
+      width: 78px;
+      height: 44px;
+      border-radius: 42px 42px 26px 26px;
+      transform-origin: center center;
+      transition: opacity 0.35s ease, transform 0.4s ease, box-shadow 0.3s ease;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .dumpling-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(180deg, #fffaf0 0%, #f5ebd8 65%, #e7d6b8 100%);
+      box-shadow:
+        inset 0 4px 6px rgba(255, 255, 255, 0.9),
+        inset 0 -5px 8px rgba(186, 152, 106, 0.38),
+        0 4px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 0.3s ease, transform 0.45s ease;
+    }
+    .dumpling-pleats {
+      position: absolute;
+      top: 4px;
+      left: 12px;
+      right: 12px;
+      height: 9px;
+      border-radius: 99px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 6px,
+        rgba(195, 165, 125, 0.45) 6px,
+        rgba(195, 165, 125, 0.45) 8px
+      );
+    }
+    .dumpling-bottom-glow {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 42%;
+      border-radius: 0 0 26px 26px;
+      opacity: 0.9;
+      transition: background 0.25s ease;
+    }
+    /* 偷看底部效果 */
+    .peeking .dumpling-inner {
+      transform: rotateX(155deg) scale(1.06);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.42);
+    }
+    .pan-dumpling.taken {
+      opacity: 0;
+      transform: scale(0.5) !important;
+      pointer-events: none;
+    }
+
+    /* 鍋蓋 */
+    .pan-lid {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.46) 0%, rgba(220, 232, 238, 0.28) 55%, rgba(165, 182, 192, 0.38) 100%);
+      border: 8px solid #b8bec2;
+      backdrop-filter: blur(2.2px);
+      z-index: 12;
+      opacity: 0;
+      transform: translateY(-40px) scale(1.06);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.85, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pan-lid.closed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .lid-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a57249, #5a381f);
+      border: 3px solid #d5b48c;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.35);
+    }
+
+    /* 療癒蒸氣與泡泡粒子 */
+    .particle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: visible;
+    }
+    .steam-puff {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 250, 240, 0) 72%);
+      animation: steamRise 2.2s ease-out forwards;
+    }
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+      25% { opacity: 0.72; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--drift, 14px)), -95px) scale(1.9); }
+    }
+    .bubble-dot {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 246, 224, 0.85);
+      background: rgba(255, 255, 255, 0.32);
+      animation: bubblePop 0.65s ease-out forwards;
+    }
+    @keyframes bubblePop {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      70% { transform: scale(1.25); opacity: 0.7; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ========== 陶瓷圓盤（裝盤區） ========== */
+    .plate-area {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: plateSlideIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .plate-area.active { display: flex; }
+    @keyframes plateSlideIn {
+      from { opacity: 0; transform: translateX(48px) scale(0.92); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .ceramic-plate {
+      position: relative;
+      width: 264px;
+      height: 264px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, #ffffff 0%, #f7f1e6 68%, #e4d8c5 100%);
+      border: 6px solid #d7c9b3;
+      box-shadow:
+        inset 0 8px 18px rgba(155, 130, 95, 0.18),
+        0 14px 28px rgba(62, 43, 29, 0.18);
+    }
+    .plate-rim-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px solid #3f6d9c;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .plate-dumpling {
+      position: absolute;
+      width: 78px;
+      height: 44px;
+      border-radius: 26px 26px 40px 40px;
+      transform-style: preserve-3d;
+      animation: flipLand 0.58s cubic-bezier(0.18, 1.28, 0.35, 1) forwards;
+      box-shadow: 0 5px 10px rgba(80, 48, 20, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    @keyframes flipLand {
+      0% { opacity: 0; transform: translate(-180px, -60px) rotateY(0deg) scale(1.25); }
+      48% { opacity: 1; transform: translate(-45px, -34px) rotateY(180deg) scale(1.16); }
+      85% { transform: translate(0, 3px) rotateY(360deg) scale(0.95); }
+      100% { opacity: 1; transform: translate(0, 0) rotateY(360deg) scale(1); }
+    }
+    .crispy-crust-face {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crispy-lace-badge {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px dashed rgba(224, 152, 42, 0.65);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* 木柄金屬煎鏟動畫 */
+    .spatula-actor {
+      position: fixed;
+      width: 130px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      transition: transform 0.32s ease, opacity 0.22s ease;
+    }
+    .spatula-blade {
+      width: 58px;
+      height: 34px;
+      border-radius: 6px 12px 12px 6px;
+      background: linear-gradient(180deg, #e5e8eb 0%, #b4bcc2 55%, #8f98a0 100%);
+      border: 1.5px solid #6b7278;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+    }
+    .spatula-handle {
+      width: 72px;
+      height: 14px;
+      background: linear-gradient(180deg, #b87c4b 0%, #7d4c27 100%);
+      border-radius: 0 8px 8px 0;
+      margin-left: -2px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ========== 米其林主廚評比區 ========== */
+    .chef-card {
+      width: calc(100% - 24px);
+      max-width: 780px;
+      background: #fffdf8;
+      border: 2.5px solid #e0b97b;
+      border-radius: 22px;
+      padding: 16px 20px;
+      box-shadow: 0 14px 32px rgba(90, 56, 25, 0.16);
+      display: none;
+      align-items: center;
+      gap: 18px;
+      margin: 6px 12px 14px;
+      animation: chefSlideIn 0.6s cubic-bezier(0.2, 1.15, 0.35, 1);
+    }
+    .chef-card.visible { display: flex; }
+    @media (max-width: 600px) {
+      .chef-card { flex-direction: column; text-align: center; }
+    }
+    @keyframes chefSlideIn {
+      from { opacity: 0; transform: translateY(32px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .chef-avatar {
+      flex-shrink: 0;
+      width: 118px;
+      height: 130px;
+    }
+    .chef-info {
+      flex: 1;
+    }
+    .chef-stars {
+      font-size: 28px;
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+    }
+    .chef-score-line {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--wood-dark);
+      margin-bottom: 6px;
+    }
+    .chef-bubble {
+      background: #fff4df;
+      border: 1.5px solid #e5c690;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+    .chef-breakdown {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .chef-breakdown span {
+      background: #f5ebd9;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    /* ========== 底部控制面板 ========== */
+    .controls-wrap {
+      width: calc(100% - 24px);
+      max-width: 800px;
+      background: var(--card-bg);
+      border: 1.5px solid #e6d2b5;
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(110, 71, 43, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .heat-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--wood-dark);
+      margin-right: 4px;
+    }
+    .heat-btn {
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1.5px solid #d9bfa0;
+      background: #fff9ef;
+      color: var(--wood-dark);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .heat-btn.active[data-heat="0"] { background: #6c645e; color: #fff; border-color: #544d48; }
+    .heat-btn.active[data-heat="1"] { background: #f5b642; color: #3e2508; border-color: #d9941c; }
+    .heat-btn.active[data-heat="2"] { background: #ef7f22; color: #fff; border-color: #cc610c; }
+    .heat-btn.active[data-heat="3"] { background: #d94330; color: #fff; border-color: #b02b1b; }
+
+    .action-btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #f3a43b 0%, #d47119 100%);
+      box-shadow: 0 5px 0 #9f4f0e, 0 8px 16px rgba(159, 79, 14, 0.28);
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s;
+    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .action-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #9f4f0e; }
+    .action-btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+    .action-btn.secondary {
+      background: linear-gradient(180deg, #87a878 0%, #5b824d 100%);
+      box-shadow: 0 5px 0 #415f36;
+    }
+    .action-btn.danger {
+      background: linear-gradient(180deg, #e06a55 0%, #c0432d 100%);
+      box-shadow: 0 5px 0 #8f2d1c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== 4秒中式現代廚房開場動畫 ========== -->
+  <div id="intro-overlay">
+    <button class="btn-skip-intro" onclick="window.skipIntro()">跳過動畫 ⏭</button>
+    <div class="intro-scene">
+      <svg viewBox="0 0 1200 720" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <!-- 暖米色霧面磁磚背景 -->
+        <defs>
+          <pattern id="tile" width="60" height="36" patternUnits="userSpaceOnUse">
+            <rect width="60" height="36" fill="#f3e9d8" stroke="#dfd0b8" stroke-width="1.5"/>
+          </pattern>
+          <linearGradient id="woodCab" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c39264"/>
+            <stop offset="100%" stop-color="#9e6d41"/>
+          </linearGradient>
+          <linearGradient id="hoodGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#4e4b48"/>
+            <stop offset="50%" stop-color="#696560"/>
+            <stop offset="100%" stop-color="#3f3c39"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="720" fill="url(#tile)" />
+        <!-- 窗戶與盆栽 -->
+        <rect x="80" y="90" width="220" height="240" rx="8" fill="#d9ecfa" stroke="#fff9f0" stroke-width="12"/>
+        <line x1="190" y1="90" x2="190" y2="330" stroke="#fff9f0" stroke-width="8"/>
+        <line x1="80" y1="210" x2="300" y2="210" stroke="#fff9f0" stroke-width="8"/>
+        <ellipse cx="145" cy="316" rx="22" ry="14" fill="#c77f54"/>
+        <path d="M135 304 Q125 270 142 260 Q150 282 146 304" fill="#5e9657"/>
+        <path d="M148 304 Q165 268 178 278 Q166 296 154 304" fill="#4c8246"/>
+        <!-- 現代純白上櫃 -->
+        <rect x="810" y="40" width="330" height="220" rx="6" fill="#f9f5ee" stroke="#d8cbb8" stroke-width="3"/>
+        <line x1="975" y1="40" x2="975" y2="260" stroke="#d8cbb8" stroke-width="3"/>
+        <!-- 抽油煙機 -->
+        <rect x="520" y="0" width="160" height="170" fill="url(#hoodGrad)"/>
+        <polygon points="400,250 800,250 700,170 500,170" fill="url(#hoodGrad)"/>
+        <!-- 牆面掛桿與木柄炒勺/漏杓 -->
+        <line x1="360" y1="315" x2="840" y2="315" stroke="#5d422c" stroke-width="6" stroke-linecap="round"/>
+        <rect x="420" y="315" width="7" height="65" rx="3" fill="#8b5a34"/>
+        <ellipse cx="423" cy="390" rx="18" ry="12" fill="#4c4946"/>
+        <rect x="480" y="315" width="7" height="68" rx="3" fill="#8b5a34"/>
+        <ellipse cx="483" cy="394" rx="18" ry="12" fill="#b4bac0"/>
+        <!-- 流理台與木紋下櫃 -->
+        <rect x="0" y="460" width="1200" height="32" fill="#e9e2d8"/>
+        <rect x="0" y="492" width="1200" height="228" fill="url(#woodCab)"/>
+        <line x1="300" y1="492" x2="300" y2="720" stroke="#7c522d" stroke-width="4"/>
+        <line x1="600" y1="492" x2="600" y2="720" stroke="#7c522d" stroke-width="4"/>
+        <line x1="900" y1="492" x2="900" y2="720" stroke="#7c522d" stroke-width="4"/>
+        <!-- 竹蒸籠 -->
+        <rect x="145" y="396" width="110" height="32" rx="6" fill="#d9b27c" stroke="#a87c45" stroke-width="2.5"/>
+        <rect x="145" y="428" width="110" height="32" rx="6" fill="#cfa468" stroke="#a87c45" stroke-width="2.5"/>
+        <ellipse cx="200" cy="396" rx="56" ry="11" fill="#e6c493" stroke="#a87c45" stroke-width="2.5"/>
+        <!-- 調味罐（醬油、香油、白醋） -->
+        <rect x="875" y="410" width="28" height="50" rx="8" fill="#5e321a"/>
+        <rect x="915" y="418" width="26" height="42" rx="8" fill="#d49b35"/>
+        <rect x="953" y="414" width="26" height="46" rx="8" fill="#e8e1d3" stroke="#c8beaa" stroke-width="2"/>
+        <!-- 青花小碟 -->
+        <ellipse cx="1028" cy="456" rx="34" ry="10" fill="#ffffff" stroke="#3f6d9c" stroke-width="3"/>
+        <!-- 瓦斯爐與鑄鐵鍋 -->
+        <rect x="440" y="446" width="320" height="18" rx="4" fill="#2f2c2a"/>
+        <ellipse cx="600" cy="436" rx="115" ry="20" fill="#ff8f24" opacity="0.72"/>
+        <ellipse cx="600" cy="422" rx="112" ry="26" fill="#3a3633" stroke="#57524e" stroke-width="6"/>
+        <rect x="705" y="412" width="110" height="16" rx="8" fill="#7c4f2b"/>
+      </svg>
+    </div>
+    <div class="sun-beam"></div>
+    <div class="intro-ui">
+      <h2 class="intro-title">🥟 完美煎鍋貼大挑戰</h2>
+      <p class="intro-sub">聽著療癒的滋滋聲，煎出金黃酥脆的琥珀冰花吧</p>
+      <div class="intro-progress-wrap">
+        <div class="intro-progress-bar" id="intro-bar"></div>
+      </div>
+      <button id="btn-enter-game" class="btn-start-intro" onclick="window.enterGameFromIntro()">開始煎鍋貼 🔥</button>
+    </div>
+  </div>
+
+  <!-- ========== 頁首 ========== -->
+  <header>
+    <div class="brand">
+      <span style="font-size:26px;">🥟</span>
+      <h1>完美煎鍋貼大挑戰</h1>
+    </div>
+    <div class="header-actions">
+      <button class="chip-btn" onclick="window.replayIntro()">🎬 重看開場</button>
+      <button class="chip-btn" id="btn-mute" onclick="window.toggleMute()">🔊 音效開</button>
+    </div>
+  </header>
+
+  <!-- ========== 上方三大動態指示儀表板 ========== -->
+  <section class="metrics-panel" aria-label="煎煮即時狀態">
+    <div class="metric-item">
+      <div class="metric-head">
+        <span>✨ 底部冰花熟度</span>
+        <span class="metric-badge" id="label-bottom">生白 0%</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-target-zone" style="left:65%; width:23%;" title="完美金黃區間"></div>
+        <div class="metric-fill" id="bar-bottom" style="background:#eadfc8;"></div>
+      </div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-head">
+        <span>🥩 內餡熟度</span>
+        <span class="metric-badge" id="label-filling">未熟 0%</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-target-zone" style="left:80%; width:20%;" title="熟透區間"></div>
+        <div class="metric-fill" id="bar-filling" style="background:#f2a6a6;"></div>
+      </div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-head">
+        <span>💧 麵粉水量</span>
+        <span class="metric-badge" id="label-water">未加水 0%</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-fill" id="bar-water" style="background:#b7dff2;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 提示文字 -->
+  <div class="status-banner" id="status-banner">步驟 1：先開火熱鍋，再按下「倒入沙拉油」吧！</div>
+
+  <!-- ========== 主舞台（平底鍋 + 裝盤陶瓷盤） ========== -->
+  <main class="stage-wrap">
+    <div class="pan-area" id="pan-area">
+      <div class="burner-glow" id="burner-glow"></div>
+      <div class="pan-handle"></div>
+      <div class="pan-body" id="pan-body">
+        <div class="oil-layer" id="oil-layer"></div>
+        <div class="flour-water-layer" id="flour-water-layer"></div>
+        <!-- 琥珀冰花網格 -->
+        <svg class="lace-skirt-svg" id="lace-skirt-svg" viewBox="0 0 260 260">
+          <g id="lace-group" stroke="#f0c869" fill="none" stroke-linecap="round">
+            <circle cx="130" cy="130" r="108" stroke-width="5" stroke-dasharray="14 6"/>
+            <circle cx="130" cy="130" r="88" stroke-width="3" stroke-dasharray="10 8"/>
+            <path d="M40 130 Q130 90 220 130 M130 30 Q100 130 130 230 M58 68 Q130 130 202 192 M202 68 Q130 130 58 192" stroke-width="3" stroke-dasharray="8 6"/>
+          </g>
+        </svg>
+        <div id="pan-dumplings-container"></div>
+        <div class="pan-lid" id="pan-lid"><div class="lid-knob"></div></div>
+      </div>
+      <div class="particle-layer" id="particle-layer"></div>
+    </div>
+
+    <!-- 裝盤陶瓷圓盤 -->
+    <div class="plate-area" id="plate-area">
+      <div class="ceramic-plate" id="ceramic-plate">
+        <div class="plate-rim-ring"></div>
+        <div id="plate-dumplings-container"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 米其林主廚評比區 -->
+  <section class="chef-card" id="chef-card">
+    <div class="chef-avatar" id="chef-avatar">
+      <svg viewBox="0 0 140 155" width="100%" height="100%">
+        <!-- 身體（雙排扣主廚服） -->
+        <path d="M25 152 Q28 104 70 104 Q112 104 115 152 Z" fill="#ffffff" stroke="#d5cfc7" stroke-width="3"/>
+        <circle cx="58" cy="126" r="3" fill="#444"/>
+        <circle cx="82" cy="126" r="3" fill="#444"/>
+        <circle cx="58" cy="142" r="3" fill="#444"/>
+        <circle cx="82" cy="142" r="3" fill="#444"/>
+        <!-- 紅領巾 -->
+        <path d="M52 106 L70 118 L88 106 L78 100 L62 100 Z" fill="#c94236"/>
+        <!-- 臉 -->
+        <circle cx="70" cy="78" r="28" fill="#ffe1c4" stroke="#e2b992" stroke-width="2"/>
+        <!-- 腮紅 -->
+        <ellipse cx="52" cy="84" rx="5" ry="3" fill="#f7a8a8" opacity="0.55"/>
+        <ellipse cx="88" cy="84" rx="5" ry="3" fill="#f7a8a8" opacity="0.55"/>
+        <!-- 眼睛（JS動態切換） -->
+        <g id="chef-eyes">
+          <circle cx="60" cy="74" r="3.2" fill="#3a281d"/>
+          <circle cx="80" cy="74" r="3.2" fill="#3a281d"/>
+        </g>
+        <!-- 小鬍子 -->
+        <path d="M55 86 Q63 81 70 86 Q77 81 85 86 Q77 92 70 88 Q63 92 55 86 Z" fill="#5b4332"/>
+        <!-- 嘴巴 -->
+        <path id="chef-mouth" d="M62 94 Q70 101 78 94" stroke="#3a281d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- 高高白色廚師帽 -->
+        <path d="M44 54 L44 36 Q30 32 34 18 Q40 4 56 12 Q70 -2 84 12 Q100 4 106 18 Q110 32 96 36 L96 54 Z" fill="#ffffff" stroke="#d5cfc7" stroke-width="2.5"/>
+        <rect x="44" y="48" width="52" height="10" rx="3" fill="#f3eee6" stroke="#d5cfc7" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="chef-info">
+      <div class="chef-stars" id="chef-stars">⭐⭐⭐</div>
+      <div class="chef-score-line" id="chef-score-line">米其林主廚評分：95 分</div>
+      <div class="chef-bubble" id="chef-bubble">講評載入中…</div>
+      <div class="chef-breakdown" id="chef-breakdown"></div>
+    </div>
+  </section>
+
+  <!-- ========== 底部控制面板 ========== -->
+  <section class="controls-wrap">
+    <!-- 火候自由選擇 -->
+    <div class="control-row">
+      <span class="heat-label">🔥 火候控制：</span>
+      <button class="heat-btn active" data-heat="0" onclick="window.setHeat(0)">關火</button>
+      <button class="heat-btn" data-heat="1" onclick="window.setHeat(1)">小火</button>
+      <button class="heat-btn" data-heat="2" onclick="window.setHeat(2)">中火</button>
+      <button class="heat-btn" data-heat="3" onclick="window.setHeat(3)">大火</button>
+    </div>
+    <!-- 流程互動按鈕 -->
+    <div class="control-row">
+      <button class="action-btn" id="btn-oil" onclick="window.addOil()">1. 倒入沙拉油</button>
+      <button class="action-btn" id="btn-dumplings" onclick="window.placeDumplings()" disabled>2. 擺放 6 顆鍋貼</button>
+      <button class="action-btn" id="btn-water" onclick="window.addFlourWater()" disabled>3. 倒入麵粉水</button>
+      <button class="action-btn secondary" id="btn-lid" onclick="window.toggleLid()" disabled>4. 蓋上鍋蓋</button>
+      <button class="action-btn secondary" id="btn-peek" onclick="window.peekBottom()" disabled>👀 偷看底部</button>
+      <button class="action-btn secondary" id="btn-shake" onclick="window.shakePan()" disabled>🍳 輕輕晃鍋</button>
+      <button class="action-btn danger" id="btn-serve" onclick="window.serveDumplings()" disabled>5. 關火起鍋（翻面裝盤）</button>
+      <button class="action-btn" id="btn-restart" onclick="window.resetGame()" style="display:none;">🔄 再煎一盤</button>
+    </div>
+  </section>
+
+  <!-- 飛行用煎鏟 -->
+  <div class="spatula-actor" id="spatula-actor">
+    <div class="spatula-blade"></div>
+    <div class="spatula-handle"></div>
+  </div>
+
+  <script>
+    // ====== 全域狀態 ======
+    window.isMuted = false;
+    var audioCtx = null;
+    var introTimer = null;
+    var gameLoopTimer = null;
+
+    var state = {
+      heat: 0, // 0關火, 1小, 2中, 3大
+      hasOil: false,
+      hasDumplings: false,
+      lidClosed: false,
+      isServing: false,
+      isFinished: false,
+      panTemp: 25,
+      bottomDoneness: 0,   // 0~120 (65~88為完美金黃)
+      fillingDoneness: 0,  // 0~100 (80以上熟透)
+      waterLevel: 0        // 0~100
+    };
+
+    // 6顆鍋貼在鍋內的圓形位置
+    var panPositions = [
+      { left: 99, top: 28, rot: 0 },
+      { left: 168, top: 68, rot: 60 },
+      { left: 168, top: 148, rot: 120 },
+      { left: 99, top: 188, rot: 180 },
+      { left: 30, top: 148, rot: 240 },
+      { left: 30, top: 68, rot: 300 }
+    ];
+
+    // ====== 音效系統（Web Audio API） ======
+    function ensureAudio() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, dur, type, vol) {
+      if (window.isMuted) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+    function playSizzleBurst() {
+      if (window.isMuted) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      var bufSize = audioCtx.sampleRate * 0.14;
+      var buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+      var noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1800;
+      var gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    window.toggleMute = function() {
+      window.isMuted = !window.isMuted;
+      var btn = document.getElementById('btn-mute');
+      if (btn) btn.textContent = window.isMuted ? '🔇 靜音' : '🔊 音效開';
+    };
+
+    // ====== 4秒開場動畫控制 ======
+    window.startIntroSequence = function() {
+      var overlay = document.getElementById('intro-overlay');
+      var bar = document.getElementById('intro-bar');
+      var enterBtn = document.getElementById('btn-enter-game');
+      overlay.classList.remove('hidden');
+      enterBtn.classList.remove('visible');
+      bar.style.width = '0%';
+      if (introTimer) clearInterval(introTimer);
+      var elapsed = 0;
+      var total = 4000;
+      introTimer = setInterval(function() {
+        elapsed += 100;
+        var pct = Math.min(100, (elapsed / total) * 100);
+        bar.style.width = pct + '%';
+        if (elapsed >= total) {
+          clearInterval(introTimer);
+          enterBtn.classList.add('visible');
+        }
+      }, 100);
+    };
+    window.skipIntro = function() {
+      if (introTimer) clearInterval(introTimer);
+      document.getElementById('intro-overlay').classList.add('hidden');
+    };
+    window.enterGameFromIntro = function() {
+      ensureAudio();
+      playTone(523, 0.18, 'triangle', 0.1);
+      window.skipIntro();
+    };
+    window.replayIntro = function() {
+      window.startIntroSequence();
+    };
+
+    // ====== 色彩插值：底部熟度 -> 真實煎色 ======
+    function getCrustColor(val) {
+      if (val < 30) return '#f6ecd6'; // 生白
+      if (val < 55) return '#f2d38a'; // 微黃
+      if (val < 70) return '#e5a83d'; // 淡金黃
+      if (val < 88) return '#c97618'; // 完美焦糖金黃琥珀色
+      if (val < 102) return '#8d4812'; // 偏深微焦
+      return '#3a2214'; // 焦黑
+    }
+    function getBottomLabel(val) {
+      if (val < 20) return '生白 ' + Math.round(val) + '%';
+      if (val < 50) return '微黃 ' + Math.round(val) + '%';
+      if (val < 65) return '轉金 ' + Math.round(val) + '%';
+      if (val <= 88) return '✨完美金黃 ' + Math.round(val) + '%';
+      if (val <= 102) return '偏焦 ' + Math.round(val) + '%';
+      return '焦黑 ' + Math.round(Math.min(120, val)) + '%';
+    }
+
+    // ====== 粒子特效 ======
+    function spawnSteam() {
+      var layer = document.getElementById('particle-layer');
+      var puff = document.createElement('div');
+      puff.className = 'steam-puff';
+      var size = 26 + Math.random() * 28;
+      puff.style.width = size + 'px';
+      puff.style.height = size + 'px';
+      puff.style.left = (75 + Math.random() * 160) + 'px';
+      puff.style.top = (80 + Math.random() * 120) + 'px';
+      puff.style.setProperty('--drift', ((Math.random() - 0.5) * 44) + 'px');
+      layer.appendChild(puff);
+      setTimeout(function() { puff.remove(); }, 2200);
+    }
+    function spawnBubble() {
+      var body = document.getElementById('pan-body');
+      var b = document.createElement('div');
+      b.className = 'bubble-dot';
+      var sz = 6 + Math.random() * 10;
+      b.style.width = sz + 'px';
+      b.style.height = sz + 'px';
+      b.style.left = (35 + Math.random() * 185) + 'px';
+      b.style.top = (35 + Math.random() * 185) + 'px';
+      body.appendChild(b);
+      setTimeout(function() { b.remove(); }, 650);
+    }
+
+    // ====== 玩家操作 ======
+    window.setHeat = function(lvl) {
+      if (state.isServing) return;
+      state.heat = lvl;
+      var btns = document.querySelectorAll('.heat-btn');
+      btns.forEach(function(b) {
+        b.classList.toggle('active', Number(b.dataset.heat) === lvl);
+      });
+      var glow = document.getElementById('burner-glow');
+      glow.className = 'burner-glow' + (lvl > 0 ? ' heat-' + lvl : '');
+      playTone(220 + lvl * 70, 0.1, 'sine', 0.06);
+      updateBanner();
+    };
+
+    window.addOil = function() {
+      if (state.hasOil) return;
+      state.hasOil = true;
+      document.getElementById('oil-layer').classList.add('active');
+      document.getElementById('btn-oil').disabled = true;
+      document.getElementById('btn-dumplings').disabled = false;
+      playTone(360, 0.18, 'triangle', 0.08);
+      updateBanner();
+    };
+
+    window.placeDumplings = function() {
+      if (!state.hasOil || state.hasDumplings) return;
+      state.hasDumplings = true;
+      var container = document.getElementById('pan-dumplings-container');
+      container.innerHTML = '';
+      panPositions.forEach(function(pos, idx) {
+        setTimeout(function() {
+          var el = document.createElement('div');
+          el.className = 'pan-dumpling';
+          el.id = 'pan-d-' + idx;
+          el.style.left = pos.left + 'px';
+          el.style.top = pos.top + 'px';
+          el.style.transform = 'rotate(' + pos.rot + 'deg)';
+          el.innerHTML =
+            '<div class="dumpling-inner">' +
+              '<div class="dumpling-pleats"></div>' +
+              '<div class="dumpling-bottom-glow" id="d-glow-' + idx + '"></div>' +
+            '</div>';
+          container.appendChild(el);
+          playTone(320 + idx * 35, 0.09, 'sine', 0.07);
+        }, idx * 110);
+      });
+      document.getElementById('btn-dumplings').disabled = true;
+      document.getElementById('btn-water').disabled = false;
+      document.getElementById('btn-lid').disabled = false;
+      document.getElementById('btn-peek').disabled = false;
+      document.getElementById('btn-shake').disabled = false;
+      document.getElementById('btn-serve').disabled = false;
+      updateBanner();
+    };
+
+    window.addFlourWater = function() {
+      if (!state.hasDumplings || state.lidClosed) {
+        if (state.lidClosed) setBanner('先打開鍋蓋才能倒入麵粉水喔！');
+        return;
+      }
+      state.waterLevel = Math.min(100, state.waterLevel + 78);
+      playSizzleBurst();
+      playTone(440, 0.25, 'sine', 0.07);
+      for (var i = 0; i < 6; i++) spawnSteam();
+      updateVisuals();
+      updateBanner();
+    };
+
+    window.toggleLid = function() {
+      if (!state.hasDumplings || state.isServing) return;
+      state.lidClosed = !state.lidClosed;
+      document.getElementById('pan-lid').classList.toggle('closed', state.lidClosed);
+      document.getElementById('btn-lid').textContent = state.lidClosed ? '4. 打開鍋蓋' : '4. 蓋上鍋蓋';
+      playTone(state.lidClosed ? 190 : 300, 0.14, 'triangle', 0.08);
+      updateBanner();
+    };
+
+    window.peekBottom = function() {
+      if (!state.hasDumplings || state.isServing) return;
+      if (state.lidClosed) { setBanner('蓋著鍋蓋偷看不到啦，先開蓋吧！'); return; }
+      var container = document.getElementById('pan-dumplings-container');
+      container.classList.add('peeking');
+      playTone(580, 0.1, 'sine', 0.05);
+      setTimeout(function() { container.classList.remove('peeking'); }, 1100);
+    };
+
+    window.shakePan = function() {
+      if (!state.hasDumplings || state.isServing) return;
+      var area = document.getElementById('pan-area');
+      area.classList.remove('shaking');
+      void area.offsetWidth;
+      area.classList.add('shaking');
+      playSizzleBurst();
+    };
+
+    function setBanner(txt) {
+      document.getElementById('status-banner').textContent = txt;
+    }
+    function updateBanner() {
+      if (state.isServing) return;
+      if (!state.hasOil) {
+        setBanner('步驟 1：建議先開中小火熱鍋，再按下「倒入沙拉油」吧！');
+      } else if (!state.hasDumplings) {
+        setBanner('步驟 2：油光出現囉！點擊「擺放 6 顆鍋貼」。');
+      } else if (state.waterLevel === 0 && state.fillingDoneness < 30) {
+        setBanner('步驟 3：可先微煎底皮，再按下「倒入麵粉水」準備燜煮出冰花！');
+      } else if (state.waterLevel > 15 && !state.lidClosed) {
+        setBanner('步驟 4：倒入麵粉水後，記得「蓋上鍋蓋」用蒸氣把內餡燜熟喔！');
+      } else if (state.lidClosed && state.waterLevel > 8) {
+        setBanner('蓋鍋燜煮中… 隨時觀察上方「內餡熟度」與「麵粉水量」。');
+      } else if (state.bottomDoneness >= 65 && state.bottomDoneness <= 88 && state.fillingDoneness >= 80) {
+        setBanner('✨ 時機到了！底部金黃、內餡熟透，快按「關火起鍋（翻面裝盤）」！');
+      } else {
+        setBanner('開蓋收乾煎脆中！可自由調整火候、偷看底部或晃鍋，滿意隨時起鍋。');
+      }
+    }
+
+    // ====== 主循環：物理與即時視覺 ======
+    function tick() {
+      if (state.isServing || state.isFinished) return;
+
+      var heatPower = [0, 0.55, 1.0, 1.65][state.heat];
+      if (state.heat > 0) {
+        state.panTemp = Math.min(240, state.panTemp + heatPower * 2.1);
+      } else {
+        state.panTemp = Math.max(25, state.panTemp - 1.2);
+      }
+
+      if (state.hasDumplings && state.heat > 0) {
+        // 水分蒸發
+        if (state.waterLevel > 0) {
+          var evapRate = state.lidClosed ? heatPower * 1.15 : heatPower * 1.95;
+          state.waterLevel = Math.max(0, state.waterLevel - evapRate);
+          // 有水氣時內餡熟得快
+          state.fillingDoneness = Math.min(100, state.fillingDoneness + (state.lidClosed ? heatPower * 2.6 : heatPower * 1.45));
+          // 水分未收乾時，底部上色慢
+          state.bottomDoneness = Math.min(120, state.bottomDoneness + heatPower * 0.55);
+          if (Math.random() < 0.45) spawnBubble();
+          if (Math.random() < 0.35) spawnSteam();
+        } else {
+          // 收乾後：底部快速上色成金黃琥珀冰花
+          state.bottomDoneness = Math.min(120, state.bottomDoneness + heatPower * 1.85);
+          state.fillingDoneness = Math.min(100, state.fillingDoneness + heatPower * 0.75);
+          if (Math.random() < 0.25) spawnSteam();
+          if (Math.random() < 0.12) playSizzleBurst();
+        }
+      }
+
+      updateVisuals();
+      updateBanner();
+    }
+
+    function updateVisuals() {
+      // 更新上方三大儀表板
+      var bVal = Math.min(100, (state.bottomDoneness / 120) * 100);
+      var barB = document.getElementById('bar-bottom');
+      barB.style.width = Math.min(100, state.bottomDoneness) + '%';
+      barB.style.background = getCrustColor(state.bottomDoneness);
+      document.getElementById('label-bottom').textContent = getBottomLabel(state.bottomDoneness);
+
+      var barF = document.getElementById('bar-filling');
+      barF.style.width = Math.min(100, state.fillingDoneness) + '%';
+      barF.style.background = state.fillingDoneness >= 80 ? '#5ea85b' : (state.fillingDoneness >= 45 ? '#e8a848' : '#e88b8b');
+      document.getElementById('label-filling').textContent =
+        state.fillingDoneness >= 80 ? '熟透 ' + Math.round(state.fillingDoneness) + '%' :
+        state.fillingDoneness >= 40 ? '半熟 ' + Math.round(state.fillingDoneness) + '%' :
+        '未熟 ' + Math.round(state.fillingDoneness) + '%';
+
+      var barW = document.getElementById('bar-water');
+      barW.style.width = Math.round(state.waterLevel) + '%';
+      document.getElementById('label-water').textContent =
+        state.waterLevel <= 1 ? '已收乾 0%' : '水量 ' + Math.round(state.waterLevel) + '%';
+
+      // 更新鍋內麵粉水與冰花網格
+      var fwLayer = document.getElementById('flour-water-layer');
+      var laceSvg = document.getElementById('lace-skirt-svg');
+      var laceGroup = document.getElementById('lace-group');
+      var crustCol = getCrustColor(state.bottomDoneness);
+
+      if (state.waterLevel > 2) {
+        fwLayer.style.opacity = Math.min(0.88, state.waterLevel / 85);
+        fwLayer.style.background = 'radial-gradient(circle, rgba(255,250,238,0.88) 0%, rgba(242,231,206,0.75) 100%)';
+        laceSvg.style.opacity = Math.max(0, (1 - state.waterLevel / 80) * 0.65);
+      } else {
+        fwLayer.style.opacity = 0;
+        laceSvg.style.opacity = state.hasDumplings ? Math.min(0.95, state.bottomDoneness / 60) : 0;
+      }
+      laceGroup.setAttribute('stroke', crustCol);
+
+      // 更新每顆鍋貼底部色澤
+      for (var i = 0; i < 6; i++) {
+        var glow = document.getElementById('d-glow-' + i);
+        if (glow) {
+          glow.style.background = 'linear-gradient(180deg, transparent 0%, ' + crustCol + ' 92%)';
+        }
+      }
+    }
+
+    // ====== 起鍋：一顆一顆用煎鏟翻面排入盤中 ======
+    window.serveDumplings = function() {
+      if (!state.hasDumplings || state.isServing) return;
+      state.isServing = true;
+      window.setHeat(0);
+      if (state.lidClosed) {
+        state.lidClosed = false;
+        document.getElementById('pan-lid').classList.remove('closed');
+      }
+      ['btn-oil', 'btn-dumplings', 'btn-water', 'btn-lid', 'btn-peek', 'btn-shake', 'btn-serve'].forEach(function(id) {
+        document.getElementById(id).disabled = true;
+      });
+      setBanner('起鍋啦！看木柄煎鏟一顆一顆翻面裝盤囉～');
+
+      var plateArea = document.getElementById('plate-area');
+      var plateContainer = document.getElementById('plate-dumplings-container');
+      plateContainer.innerHTML = '';
+      plateArea.classList.add('active');
+
+      var crustColor = getCrustColor(state.bottomDoneness);
+      var spatula = document.getElementById('spatula-actor');
+
+      // 盤子上的6顆圓形擺盤座標
+      var plateCoords = [
+        { left: 87, top: 34, rot: 0 },
+        { left: 146, top: 68, rot: 60 },
+        { left: 146, top: 136, rot: 120 },
+        { left: 87, top: 170, rot: 180 },
+        { left: 28, top: 136, rot: 240 },
+        { left: 28, top: 68, rot: 300 }
+      ];
+
+      var idx = 0;
+      function transferNext() {
+        if (idx >= 6) {
+          spatula.style.opacity = '0';
+          setTimeout(showChefJudgment, 600);
+          return;
+        }
+        var panD = document.getElementById('pan-d-' + idx);
+        var pRect = panD ? panD.getBoundingClientRect() : { left: 200, top: 200 };
+        spatula.style.opacity = '1';
+        spatula.style.transform = 'translate(' + (pRect.left - 18) + 'px, ' + (pRect.top + 4) + 'px) rotate(-14deg)';
+
+        setTimeout(function() {
+          if (panD) panD.classList.add('taken');
+          var plateRect = document.getElementById('ceramic-plate').getBoundingClientRect();
+          var target = plateCoords[idx];
+          spatula.style.transform = 'translate(' + (plateRect.left + target.left - 12) + 'px, ' + (plateRect.top + target.top) + 'px) rotate(8deg)';
+
+          var pd = document.createElement('div');
+          pd.className = 'plate-dumpling';
+          pd.style.left = target.left + 'px';
+          pd.style.top = target.top + 'px';
+          pd.style.background = crustColor;
+          pd.innerHTML =
+            '<div class="crispy-crust-face" style="background: radial-gradient(circle at 50% 45%, ' + crustColor + ' 55%, rgba(0,0,0,0.18) 100%);">' +
+              '<div class="crispy-lace-badge"></div>' +
+            '</div>';
+          plateContainer.appendChild(pd);
+          playTone(460 + idx * 45, 0.14, 'triangle', 0.09);
+
+          idx++;
+          setTimeout(transferNext, 440);
+        }, 200);
+      }
+      setTimeout(transferNext, 350);
+    };
+
+    // ====== 米其林主廚評比 ======
+    function showChefJudgment() {
+      state.isFinished = true;
+      var b = state.bottomDoneness;
+      var f = state.fillingDoneness;
+      var w = state.waterLevel;
+
+      var bottomScore = (b >= 65 && b <= 88) ? 45 : (b >= 50 && b <= 98) ? 34 : (b > 98 ? 14 : 18);
+      var fillingScore = f >= 80 ? 35 : Math.round((f / 80) * 30);
+      var waterScore = w <= 5 ? 20 : w <= 25 ? 12 : 5;
+      var total = Math.min(100, bottomScore + fillingScore + waterScore);
+
+      var stars = total >= 88 ? '⭐⭐⭐' : total >= 65 ? '⭐⭐' : '⭐';
+      var comment = '';
+      var mouth = document.getElementById('chef-mouth');
+      if (total >= 88) {
+        comment = '「太驚豔了！這層金黃琥珀冰花脆得像藝術品，內餡多汁熟透，台灣夜市跟米其林都搶著要你！」';
+        mouth.setAttribute('d', 'M58 92 Q70 105 82 92');
+      } else if (b > 98) {
+        comment = '「唉呀～底部稍微煎到發黑囉，火候再收小一點，別跟鍋子拼命啦！」';
+        mouth.setAttribute('d', 'M60 98 Q70 90 80 98');
+      } else if (f < 80) {
+        comment = '「底皮顏色不錯，但內餡還沒完全熟透喔！記得倒入麵粉水後多蓋鍋燜一下。」';
+        mouth.setAttribute('d', 'M62 96 L78 96');
+      } else if (w > 10) {
+        comment = '「麵粉水還沒收乾喔，冰花差最後一口氣，下次再開蓋多煎一下！」';
+        mouth.setAttribute('d', 'M62 95 Q70 98 78 95');
+      } else {
+        comment = '「表現得很有潛力！下次抓準底部 65%～88% 的完美金黃區間再起鍋，三星就是你的了！」';
+        mouth.setAttribute('d', 'M60 93 Q70 101 80 93');
+      }
+
+      document.getElementById('chef-stars').textContent = stars;
+      document.getElementById('chef-score-line').textContent = '米其林主廚評分：' + total + ' 分';
+      document.getElementById('chef-bubble').textContent = comment;
+      document.getElementById('chef-breakdown').innerHTML =
+        '<span>底部冰花：' + bottomScore + ' / 45</span>' +
+        '<span>內餡熟度：' + fillingScore + ' / 35</span>' +
+        '<span>收乾火候：' + waterScore + ' / 20</span>';
+      document.getElementById('chef-card').classList.add('visible');
+      document.getElementById('btn-restart').style.display = 'inline-block';
+      setBanner('米其林主廚已抵達評比現場！點擊下方「再煎一盤」可重新挑戰。');
+      playTone(total >= 88 ? 659 : 440, 0.28, 'triangle', 0.11);
+    }
+
+    // ====== 重置遊戲 ======
+    window.resetGame = function() {
+      state.heat = 0;
+      state.hasOil = false;
+      state.hasDumplings = false;
+      state.lidClosed = false;
+      state.isServing = false;
+      state.isFinished = false;
+      state.panTemp = 25;
+      state.bottomDoneness = 0;
+      state.fillingDoneness = 0;
+      state.waterLevel = 0;
+
+      document.getElementById('oil-layer').classList.remove('active');
+      document.getElementById('pan-dumplings-container').innerHTML = '';
+      document.getElementById('plate-dumplings-container').innerHTML = '';
+      document.getElementById('pan-lid').classList.remove('closed');
+      document.getElementById('plate-area').classList.remove('active');
+      document.getElementById('chef-card').classList.remove('visible');
+      document.getElementById('btn-restart').style.display = 'none';
+      document.getElementById('btn-lid').textContent = '4. 蓋上鍋蓋';
+
+      document.getElementById('btn-oil').disabled = false;
+      document.getElementById('btn-dumplings').disabled = true;
+      document.getElementById('btn-water').disabled = true;
+      document.getElementById('btn-lid').disabled = true;
+      document.getElementById('btn-peek').disabled = true;
+      document.getElementById('btn-shake').disabled = true;
+      document.getElementById('btn-serve').disabled = true;
+
+      window.setHeat(0);
+      updateVisuals();
+      updateBanner();
+    };
+
+    // 啟動
+    window.addEventListener('DOMContentLoaded', function() {
+      window.startIntroSequence();
+      gameLoopTimer = setInterval(tick, 180);
+      updateVisuals();
+    });
+  </script>
+</body>
+</html>
